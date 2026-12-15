@@ -16,11 +16,12 @@ One phone, passed between players. Players hear 30-second song previews and plac
 5. **Check:** the placement is correct if `previous card year <= song year <= next card year` (missing neighbours are ignored). Equal years count as correct on either side.
 6. **Reveal:** the song's title, artist and year are shown with "Correct" or "Wrong". Correct: the card is added to the timeline. Wrong: the card is discarded.
 7. **Next turn** passes to the next player in order.
-8. **Win:** the first player with 10 cards on their timeline wins (the target is configurable, 5 to 15). A winner screen offers "Play again" with the same players.
+8. **Win:** the first player with 10 cards on their timeline wins (the target is configurable, 5 to 15). The starting card counts toward the target, so a target of 10 needs 9 correct placements. A winner screen offers "Play again" with the same players.
 9. **No repeats:** a song never appears twice in the same game.
+10. **Deck runs out:** if no unused song is left to draw before anyone reaches the target, the game ends and the player with the most cards wins. Players tied for the most cards share the win.
 
 ## Songs (turn 1)
-- A curated list `data/songs.json` of at least 60 songs, each with: `deezerTrackId`, `title`, `artist`, `year` (original release year, checked by hand, not taken from the API).
+- A curated list `data/songs.json` of about 120 songs, each with: `deezerTrackId`, `title`, `artist`, `year` (original release year, checked by hand, not taken from the API).
 - At play time, the app fetches the preview URL for the track from the Deezer API (`https://api.deezer.com/track/{id}`, field `preview`). Preview URLs expire, so they are never stored.
 - The Deezer API does not allow direct browser calls (no CORS), so the call goes through a small serverless function (for example a Netlify Function) that returns only `{ preview }`.
 - If a track has no preview, the app silently skips to another unused song.
@@ -32,7 +33,7 @@ One phone, passed between players. Players hear 30-second song previews and plac
 - Deployment: Netlify.
 
 ## Verification (definition of done for turn 1)
-- Unit tests cover: placement check (start, middle, end, equal years), turn rotation, win detection, no-repeat drawing, name validation.
+- Unit tests cover: placement check (start, middle, end, equal years), turn rotation, win detection, deck running out (including shared wins), no-repeat drawing, name validation.
 - A test proves that the game logic never reads the year of the hidden song before the placement is made.
 - `npm test` passes. A README explains how to run the app and the tests.
 - Manual check on a real phone: a full 2-player game to the target, recorded in `docs/verification-log.md`.
