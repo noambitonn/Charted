@@ -50,6 +50,10 @@ Not part of turn 1.
 - Getting release years automatically from the API (known issue: re-releases show the wrong year).
 
 ## Open questions
-- Should a wrong placement give other players a chance to steal the card? (Decide after playing turn 1.)
+- Token details to settle before turn 2 (stealing a card is now planned as a token challenge, see "Planned for turn 2: tokens"):
+  - Who gets the card if the current player and the challenger are both right (possible with equal years)?
+  - Can several players challenge the same placement, and who goes first?
+  - Do players start with any tokens, and is there a maximum?
+  - Does the vote need a majority, and does the current player vote?
 - How many songs are enough before players start recognising them?
 - Release years from Deezer can be wrong (re-releases and compilations). Idea for turn 2: cross-check each year with the MusicBrainz first-release-date, and keep a song only if the two sources agree (otherwise flag it for review).

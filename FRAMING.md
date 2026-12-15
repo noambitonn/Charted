@@ -22,7 +22,7 @@ Friends who enjoy guessing-the-year music games at parties are limited by a phys
 
 ## Planned spiral turns (scope grows only after the previous turn is done)
 - **Turn 1:** pass-and-play on one phone, one default song pool.
-- **Turn 2:** choose a song pool (decade, genre, playlist) that refreshes from the catalog, so repeat players meet new songs.
+- **Turn 2:** choose a song pool (decade, genre, playlist) that refreshes from the catalog, so repeat players meet new songs. Add tokens: earned by naming the song and artist, spent to challenge another player's placement.
 - **Turn 3:** online rooms: each player joins from their own phone, sees their own timeline, and plays on their turn (shared server, for example Supabase Realtime).
 
 ## Out of scope
