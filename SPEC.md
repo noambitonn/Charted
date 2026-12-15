@@ -9,15 +9,15 @@ One phone, passed between players. Players hear 30-second song previews and plac
 2 to 8 friends in the same room, one phone (mobile browser, portrait). No accounts, no login.
 
 ## Game rules
-1. **Setup:** the host enters 2 to 8 player names (1–20 characters, names must be unique) and taps Start.
+1. **Setup:** the host enters 2 to 8 player names (1–20 characters, names must be unique) and taps Start. Names are compared ignoring capitals and outer spaces, so "Dana" and "dana" count as the same name.
 2. **Starting card:** each player gets 1 random song face-up (title, artist, year shown) as the first card on their timeline.
 3. **Turn:** the current player's name is shown. They tap Play and hear a preview of up to 30 seconds. Title, artist and year stay hidden.
 4. **Placement:** the player sees their timeline (cards sorted by year) and chooses a slot: before the first card, between any two cards, or after the last card.
 5. **Check:** the placement is correct if `previous card year <= song year <= next card year` (missing neighbours are ignored). Equal years count as correct on either side.
 6. **Reveal:** the song's title, artist and year are shown with "Correct" or "Wrong". Correct: the card is added to the timeline. Wrong: the card is discarded.
 7. **Next turn** passes to the next player in order.
-8. **Win:** the first player with 10 cards on their timeline wins (the target is configurable, 5 to 15). The starting card counts toward the target, so a target of 10 needs 9 correct placements. A winner screen offers "Play again" with the same players.
-9. **No repeats:** a song never appears twice in the same game.
+8. **Win:** the first player with 10 cards on their timeline wins (the target is configurable, 5 to 15). The starting card counts toward the target, so a target of 10 needs 9 correct placements. The win is immediate: the remaining players do not finish the round. A winner screen offers "Play again" with the same players.
+9. **No repeats:** a song never appears twice in the same game. A song skipped because it has no preview is used up and does not come back later in that game.
 10. **Deck runs out:** if no unused song is left to draw before anyone reaches the target, the game ends and the player with the most cards wins. Players tied for the most cards share the win.
 
 ## Songs (turn 1)
@@ -37,6 +37,11 @@ One phone, passed between players. Players hear 30-second song previews and plac
 - A test proves that the game logic never reads the year of the hidden song before the placement is made.
 - `npm test` passes. A README explains how to run the app and the tests.
 - Manual check on a real phone: a full 2-player game to the target, recorded in `docs/verification-log.md`.
+
+## Planned for turn 2: tokens
+Not part of turn 1.
+- **Earning a token:** after the reveal, the players vote with one tap on whether the current player also named the song and artist. If so, the current player earns a token. Nobody types anything.
+- **Challenging:** before the reveal, another player can spend a token to challenge the placement and pick a different slot on the current player's timeline. If the challenger is right, they take the card. The token is spent either way.
 
 ## Out of scope for turn 1
 - Choosing playlists or decades, and refreshing song pools from the catalog (turn 2).
