@@ -32,6 +32,13 @@ One phone, passed between players. Players hear 30-second song previews and plac
 - One serverless function for the preview lookup.
 - Deployment: Netlify.
 
+## Known pitfalls
+- **Preview URLs expire.** Deezer preview links are signed and stop working after about 15 minutes. Fetch one just before playing a song, and never store it in `data/songs.json` or keep it for a later turn.
+- **Wrong years.** For re-releases, remasters and compilations, the API's release date can be later than the original release. The game uses only the hand-checked `year` in `data/songs.json`.
+- **No direct browser calls.** Deezer sends no `Access-Control-Allow-Origin` header, so a fetch from the page fails even though the same URL works in a browser tab or in `curl`. Every lookup goes through the serverless function.
+- **Errors that look like success.** Deezer answers an unknown track with HTTP 200 and an `error` object. Check the response body, not only the status code, and treat an error like a missing preview (skip the song).
+- **Autoplay is blocked on phones.** Mobile browsers usually refuse to play sound without a tap, so playback starts from a Play button. Check this on a real phone, not only on a computer.
+
 ## Verification (definition of done for turn 1)
 - Unit tests cover: placement check (start, middle, end, equal years), turn rotation, win detection, deck running out (including shared wins), no-repeat drawing, name validation.
 - A test proves that the game logic never reads the year of the hidden song before the placement is made.
