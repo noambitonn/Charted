@@ -17,7 +17,8 @@
 - **Why:** it shares Vite's configuration and runs TypeScript tests without a separate setup.
 - **Alternative:** Jest (widely used, but needs its own TypeScript setup next to Vite).
 
-## 5. Netlify for hosting
-- **Why:** it hosts the static app and the one serverless function for the Deezer preview lookup in the same place.
-- **Alternatives:** Vercel (a similar offer), GitHub Pages (static files only, so the function would need another host).
-- **Status:** planned in `SPEC.md`, not set up yet.
+## 5. Run locally, no public hosting
+- **Why:** the game is built for this course and will not be published. The course does not require a hosted version, and running locally needs no account, usage limits or cost.
+- **Alternative:** Netlify, the original plan (a public link that works on any phone, but with an account and a monthly usage limit).
+- **Cost:** playing needs my computer to be on and the phone to be on the same Wi-Fi. Anyone else runs the game from the README instructions.
+- **Revisit:** before turn 3, because online rooms for separate phones were planned with a shared server.

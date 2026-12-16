@@ -23,19 +23,19 @@ One phone, passed between players. Players hear 30-second song previews and plac
 ## Songs (turn 1)
 - A curated list `data/songs.json` of about 120 songs, each with: `deezerTrackId`, `title`, `artist`, `year` (original release year, checked by hand, not taken from the API).
 - At play time, the app fetches the preview URL for the track from the Deezer API (`https://api.deezer.com/track/{id}`, field `preview`). Preview URLs expire, so they are never stored.
-- The Deezer API does not allow direct browser calls (no CORS), so the call goes through a small serverless function (for example a Netlify Function) that returns only `{ preview }`.
+- The Deezer API does not allow direct browser calls (no CORS), so the call goes through a small local server endpoint, running on the same computer as the app, that returns only `{ preview }`.
 - If a track has no preview, the app silently skips to another unused song.
 
 ## Architecture
 - Front end: a static web app (TypeScript; a framework is optional).
 - Game logic (setup, turn order, placement check, scoring, win check, song drawing) lives in a separate module of pure functions with no UI or network code.
-- One serverless function for the preview lookup.
-- Deployment: Netlify.
+- One local server endpoint for the preview lookup.
+- Running: locally, from the README instructions. A phone on the same Wi-Fi opens the app from the computer. Public hosting is not planned.
 
 ## Known pitfalls
 - **Preview URLs expire.** Deezer preview links are signed and stop working after about 15 minutes. Fetch one just before playing a song, and never store it in `data/songs.json` or keep it for a later turn.
 - **Wrong years.** For re-releases, remasters and compilations, the API's release date can be later than the original release. The game uses only the hand-checked `year` in `data/songs.json`.
-- **No direct browser calls.** Deezer sends no `Access-Control-Allow-Origin` header, so a fetch from the page fails even though the same URL works in a browser tab or in `curl`. Every lookup goes through the serverless function.
+- **No direct browser calls.** Deezer sends no `Access-Control-Allow-Origin` header, so a fetch from the page fails even though the same URL works in a browser tab or in `curl`. Every lookup goes through the local server endpoint.
 - **Errors that look like success.** Deezer answers an unknown track with HTTP 200 and an `error` object. Check the response body, not only the status code, and treat an error like a missing preview (skip the song).
 - **Autoplay is blocked on phones.** Mobile browsers usually refuse to play sound without a tap, so playback starts from a Play button. Check this on a real phone, not only on a computer.
 
