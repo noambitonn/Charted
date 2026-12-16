@@ -25,4 +25,9 @@ A mobile-web party game: players hear short song previews and place each song on
 When you ask, say what the options are and which one you recommend. If you are still stuck after two attempts at the same problem, stop and tell me what you tried.
 
 ## Commands
-(to be filled once the stack is chosen)
+- `npm install`: install dependencies
+- `npm run dev`: run the app locally
+- `npm test`: run all tests once
+- `npm run test:watch`: run tests on every change
+- `npm run typecheck`: check types only
+- `npm run build`: type check and build to `dist/`
