@@ -13,5 +13,16 @@ A mobile-web party game: players hear short song previews and place each song on
 - Work in small steps. Run tests before declaring a task done.
 - Do not change `FRAMING.md` or `SPEC.md` without being asked.
 
+## Stop and ask me before
+- Changing a game rule, or choosing between two readings of `SPEC.md` when it is unclear or contradicts the code.
+- Building anything planned for a later turn or listed as out of scope.
+- Adding a dependency, an external service, or anything that costs money or needs an API key.
+- Changing the stack, the architecture or a decision in `docs/decisions.md`.
+- Deleting, skipping or weakening a test to make the suite pass.
+- Changing a song's `year` in `data/songs.json`.
+- Pushing, deploying, or rewriting git history.
+
+When you ask, say what the options are and which one you recommend. If you are still stuck after two attempts at the same problem, stop and tell me what you tried.
+
 ## Commands
 (to be filled once the stack is chosen)
