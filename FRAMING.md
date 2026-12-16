@@ -1,4 +1,4 @@
-# Hitline — Framing (first draft)
+# Charted — Framing (first draft)
 
 > Status: draft v0.1. This framing is provisional and will be revised in each turn of the specification spiral.
 

@@ -1,4 +1,4 @@
-# Hitline — Specification, turn 1
+# Charted — Specification, turn 1
 
 > Status: v0.1 (spiral turn 1). Derived from `FRAMING.md`. Each later turn updates this file; the git history shows how it changed.
 

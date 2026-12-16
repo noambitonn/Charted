@@ -3,5 +3,5 @@ import { expect, test } from 'vitest';
 import { App } from '../src/App';
 
 test('the app renders its name', () => {
-  expect(renderToStaticMarkup(<App />)).toContain('Hitline');
+  expect(renderToStaticMarkup(<App />)).toContain('Charted');
 });

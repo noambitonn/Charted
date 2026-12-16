@@ -1,7 +1,7 @@
 export function App() {
   return (
     <main>
-      <h1>Hitline</h1>
+      <h1>Charted</h1>
     </main>
   );
 }

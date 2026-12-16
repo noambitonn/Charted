@@ -1,4 +1,4 @@
-# CLAUDE.md — Hitline
+# CLAUDE.md — Charted
 
 ## What this project is
 A mobile-web party game: players hear short song previews and place each song on their own timeline by release year. See `FRAMING.md` and `SPEC.md`.
