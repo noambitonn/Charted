@@ -14,3 +14,98 @@ main {
   margin: 0 auto;
   padding: 1rem;
 }
+
+h1 {
+  margin: 0 0 1rem;
+}
+
+button {
+  font: inherit;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #888;
+  background: #f4f4f4;
+  margin: 0.25rem 0;
+}
+
+button.primary {
+  display: block;
+  width: 100%;
+  background: #2a5bd7;
+  border-color: #2a5bd7;
+  color: #fff;
+  font-weight: 600;
+}
+
+input,
+select {
+  font: inherit;
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  border: 1px solid #888;
+}
+
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+.names li {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.names input {
+  flex: 1;
+}
+
+.target {
+  display: block;
+  margin: 1rem 0;
+}
+
+.error {
+  color: #b00020;
+}
+
+.note {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.timeline .slot button {
+  width: 100%;
+  border-style: dashed;
+  background: transparent;
+}
+
+.card,
+.reveal {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  gap: 0 0.75rem;
+  padding: 0.75rem;
+  margin: 0.25rem 0;
+  border-radius: 0.5rem;
+  background: #eef2fb;
+}
+
+.card .year,
+.reveal .year {
+  grid-row: span 2;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.artist {
+  color: #555;
+}
+
+.correct {
+  color: #1b7a3a;
+}
+
+.wrong {
+  color: #b00020;
+}
