@@ -28,18 +28,28 @@ function expectPhase<P extends GameState['phase']>(state: GameState, phase: P) {
 
 describe('createGame', () => {
   test('gives each player one starting card and the first player a song', () => {
-    const game = createGame([' Ann ', 'Ben', 'Cat'], 10, songs(20), seededRandom(1));
+    const game = createGame([' Ann ', 'Ben', 'Cat'], 10, songs(45), seededRandom(1));
     expect(game.phase).toBe('placing');
     expect(game.players.map((p) => p.name)).toEqual(trio);
     expect(game.players.map((p) => p.timeline.length)).toEqual([1, 1, 1]);
     expect(game.currentPlayerIndex).toBe(0);
-    expect(game.deck).toHaveLength(16);
+    expect(game.deck).toHaveLength(41);
   });
 
   test('rejects invalid names, an invalid target and too few songs', () => {
     expect(() => createGame(['Ann'], 10, songs(20), Math.random)).toThrow(/2 to 8/);
     expect(() => createGame(trio, 4, songs(20), Math.random)).toThrow(/5 to 15/);
     expect(() => createGame(trio, 10, songs(3), Math.random)).toThrow(/songs/);
+  });
+
+  test('refuses a song pool with fewer than 15 songs per player, and says what is missing', () => {
+    expect(() => createGame(trio, 10, songs(44), Math.random)).toThrow(
+      'This song pool has 44 songs. A game for 3 players needs at least 45. Choose fewer players or a bigger pool.',
+    );
+  });
+
+  test('starts with exactly 15 songs per player', () => {
+    expect(createGame(trio, 10, songs(45), seededRandom(1)).phase).toBe('placing');
   });
 });
 
@@ -63,7 +73,7 @@ describe('placeSong', () => {
 
 describe('nextTurn', () => {
   test('passes to each player in order and back to the first', () => {
-    let state: GameState = createGame(trio, 15, songs(20), seededRandom(1));
+    let state: GameState = createGame(trio, 15, songs(45), seededRandom(1));
     const order: number[] = [];
     for (let i = 0; i < 4; i++) {
       const turn = expectPhase(state, 'placing');
@@ -129,7 +139,7 @@ test('no song repeats within a whole game, including skipped songs', () => {
 test('the year of the hidden song is never read before the placement is made', () => {
   let placementMade = false;
   let reads = 0;
-  const guarded = songs(20).map(
+  const guarded = songs(45).map(
     (s): Song => ({
       deezerTrackId: s.deezerTrackId,
       title: s.title,

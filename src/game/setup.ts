@@ -4,6 +4,7 @@ export const MAX_NAME_LENGTH = 20;
 export const MIN_TARGET = 5;
 export const MAX_TARGET = 15;
 export const DEFAULT_TARGET = 10;
+export const MIN_SONGS_PER_PLAYER = 15;
 
 /** Returns a message for the host, or null when the names are valid. */
 export function validateNames(names: readonly string[]): string | null {
@@ -22,4 +23,9 @@ export function validateNames(names: readonly string[]): string | null {
 
 export function isValidTarget(target: number): boolean {
   return Number.isInteger(target) && target >= MIN_TARGET && target <= MAX_TARGET;
+}
+
+/** The smallest song pool a game for this many players may start with. */
+export function minimumSongs(playerCount: number): number {
+  return playerCount * MIN_SONGS_PER_PLAYER;
 }

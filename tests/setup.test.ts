@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { isValidTarget, validateNames } from '../src/game/setup';
+import { isValidTarget, minimumSongs, validateNames } from '../src/game/setup';
 
 const names = (count: number) => Array.from({ length: count }, (_, i) => `Player ${i + 1}`);
 
@@ -32,4 +32,10 @@ describe('validateNames', () => {
 test('isValidTarget accepts whole numbers from 5 to 15', () => {
   expect([5, 10, 15].every(isValidTarget)).toBe(true);
   expect([4, 16, 7.5, NaN].some(isValidTarget)).toBe(false);
+});
+
+test('a game needs at least 15 songs per player', () => {
+  expect(minimumSongs(2)).toBe(30);
+  expect(minimumSongs(4)).toBe(60);
+  expect(minimumSongs(8)).toBe(120);
 });

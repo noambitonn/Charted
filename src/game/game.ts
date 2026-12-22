@@ -1,6 +1,6 @@
 import { shuffle } from './draw';
 import { insertCard, isPlacementCorrect } from './placement';
-import { isValidTarget, MAX_TARGET, MIN_TARGET, validateNames } from './setup';
+import { isValidTarget, MAX_TARGET, MIN_TARGET, minimumSongs, validateNames } from './setup';
 import type {
   FinishedState,
   PlacingState,
@@ -20,6 +20,13 @@ export function createGame(
   if (nameError) throw new Error(nameError);
   if (!isValidTarget(target)) {
     throw new Error(`The target must be a whole number from ${MIN_TARGET} to ${MAX_TARGET}.`);
+  }
+
+  const needed = minimumSongs(names.length);
+  if (songs.length < needed) {
+    throw new Error(
+      `This song pool has ${songs.length} songs. A game for ${names.length} players needs at least ${needed}. Choose fewer players or a bigger pool.`,
+    );
   }
 
   const shuffled = shuffle(songs, random);
