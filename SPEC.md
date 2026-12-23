@@ -1,6 +1,6 @@
 # Charted — Specification
 
-> Status: v0.2 DRAFT (not yet in the repo). Changes from v0.1: the spiral plan now follows the 11 "done" checks sent to the course lecturer on 22 Dec 2026. Turn 1 keeps its scope. Turn 2 adds host login and saved song mixes in a database. Turn 3 adds online rooms. Tokens move to "later, optional". Each later turn updates this file; the git history shows how it changed.
+> Status: v0.2, turn 1 in progress. Built: the game rules and the turn 1 screens (setup, turn, reveal, winner), covered by automated tests. Main parts still missing in turn 1: the real song list (`data/songs.json`) and the Deezer preview endpoint (songs and audio are placeholders for now), and the manual check on a real phone. Turns 2 and 3 are planned, not started.
 
 ## The "done" checks (agreed with the lecturer)
 Charted is done when all of these pass. The turn column says which spiral turn delivers each check.
@@ -50,7 +50,7 @@ One phone, passed between players. Players hear 30-second song previews and plac
 
 ### Verification for turn 1
 - Unit tests cover: placement check (start, middle, end, equal years), turn rotation, win detection, deck running out (including shared wins), no-repeat drawing, name validation. (These exist.)
-- A unit test for rule 11: a game with fewer than 15 songs per player is refused with the message, and one with exactly enough starts. (New: today the code refuses only a pool too small to deal the starting cards.)
+- A unit test for rule 11: a game with fewer than 15 songs per player is refused with the message, and one with exactly enough starts. (Exists.)
 - A test proves that the game logic never reads the year of the hidden song before the placement is made. (Exists.)
 - A test of the preview endpoint: a known track returns `{ preview }`, an unknown track (Deezer answers HTTP 200 with an `error` object) is treated as "no preview".
 - `npm test` passes. A README explains how to run the app and the tests.
