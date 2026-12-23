@@ -1,6 +1,6 @@
 # Charted — Specification
 
-> Status: v0.2, turn 1 in progress. Built: the game rules and the turn 1 screens (setup, turn, reveal, winner), covered by automated tests. Main parts still missing in turn 1: the real song list (`data/songs.json`) and the Deezer preview endpoint (songs and audio are placeholders for now), and the manual check on a real phone. Turns 2 and 3 are planned, not started.
+> Status: v0.2, turn 1 in progress. Built: the game rules and the turn 1 screens (setup, turn, reveal, winner), covered by automated tests. Main parts still missing in turn 1: the lock button, the two languages, the song counts tab and the saved game; the real song list (`data/songs.json`) and the Deezer preview endpoint (songs and audio are placeholders for now), and the manual check on a real phone. Turns 2 and 3 are planned, not started.
 
 ## The "done" checks (agreed with the lecturer)
 Charted is done when all of these pass. The turn column says which spiral turn delivers each check.
@@ -32,8 +32,8 @@ One phone, passed between players. Players hear 30-second song previews and plac
 ### Game rules
 1. **Setup:** the host enters 2 to 8 player names (1–20 characters, names must be unique) and taps Start. Names are compared ignoring capitals and outer spaces, so "Dana" and "dana" count as the same name.
 2. **Starting card:** each player gets 1 random song face-up (title, artist, year shown) as the first card on their timeline.
-3. **Turn:** the current player's name is shown. They tap Play and hear a preview of up to 30 seconds. Title, artist and year stay hidden.
-4. **Placement:** the player sees their timeline (cards sorted by year) and chooses a slot: before the first card, between any two cards, or after the last card.
+3. **Turn:** the current player's name is shown. They tap Play and hear a preview of up to 30 seconds, and can replay it until they lock. Title, artist and year stay hidden.
+4. **Placement and lock:** the player sees their timeline (cards sorted by year) and puts the hidden card in a slot: before the first card, between any two cards, or after the last card. They can move it as many times as they want. The placement is final only when they tap Lock, and then the song is revealed. Lock is available once Play was tapped and a slot was chosen; there is no need to wait for the preview to end.
 5. **Check:** the placement is correct if `previous card year <= song year <= next card year` (missing neighbours are ignored). Equal years count as correct on either side.
 6. **Reveal:** the song's title, artist and year are shown with "Correct" or "Wrong". Correct: the card is added to the timeline. Wrong: the card is discarded.
 7. **Next turn** passes to the next player in order.
@@ -41,6 +41,11 @@ One phone, passed between players. Players hear 30-second song previews and plac
 9. **No repeats:** a song never appears twice in the same game. A song skipped because it has no preview is used up and does not come back later in that game.
 10. **Deck runs out:** if no unused song is left to draw before anyone reaches the target, the game ends and the player with the most cards wins. Players tied for the most cards share the win. The minimum song pool below makes this rare.
 11. **Minimum song pool:** a game needs at least 15 songs per player in the pool it draws from (30 for 2 players, 60 for 4, 120 for 8). If the pool is smaller, the app does not start the game and says how many songs the pool has, how many are needed, and that the host can choose fewer players or a bigger pool.
+
+### Screens
+- **Languages:** every screen and message is available in Hebrew (right to left) and English (left to right). The app opens in Hebrew, a button switches the language at any time, and the phone remembers the choice. Song titles and artists stay in their original language.
+- **Song counts:** during a turn, a small tab at the top opens a list of all players and how many cards each has. It is closed by default.
+- **Saved game:** the game is saved on the phone after every step. After a refresh or a closed tab, it continues from the same point, with the same hidden song. The preview link is not saved; a new one is fetched. "New players" deletes the saved game.
 
 ### Songs
 - A curated list `data/songs.json` of about 160 songs (at least 120 with a preview; see "Song pool size"), each with: `deezerTrackId`, `title`, `artist`, `year` (original release year, checked by hand, not taken from the API), and `language` (`"he"` or `"en"`, needed for mixes in turn 2).
@@ -51,10 +56,11 @@ One phone, passed between players. Players hear 30-second song previews and plac
 ### Verification for turn 1
 - Unit tests cover: placement check (start, middle, end, equal years), turn rotation, win detection, deck running out (including shared wins), no-repeat drawing, name validation. (These exist.)
 - A unit test for rule 11: a game with fewer than 15 songs per player is refused with the message, and one with exactly enough starts. (Exists.)
+- Unit tests for the lock, the saved game and the languages: a card can move between slots before the lock and not after it; Lock is refused before Play or without a slot; a saved game continues with the same state; every text exists in both languages. (New.)
 - A test proves that the game logic never reads the year of the hidden song before the placement is made. (Exists.)
 - A test of the preview endpoint: a known track returns `{ preview }`, an unknown track (Deezer answers HTTP 200 with an `error` object) is treated as "no preview".
 - `npm test` passes. A README explains how to run the app and the tests.
-- Manual check on a real phone: a full 2-player game to the target, recorded in `docs/verification-log.md`.
+- Manual check on a real phone: a full 2-player game to the target, a refresh in the middle of a turn, and play in each language, recorded in `docs/verification-log.md`.
 
 ---
 
