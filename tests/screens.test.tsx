@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
+import type { SoundStatus } from '../src/audio/player';
 import type { FinishedState, PlacingState, Player, RevealState } from '../src/game/types';
 import { RevealScreen } from '../src/ui/RevealScreen';
 import { SetupScreen } from '../src/ui/SetupScreen';
@@ -37,16 +38,33 @@ describe('SetupScreen', () => {
   });
 });
 
+const turnScreen = (sound: SoundStatus, canPlace: boolean) =>
+  renderToStaticMarkup(
+    <TurnScreen view={turnView(placing)} sound={sound} canPlace={canPlace} onPlay={noop} onPlace={noop} />,
+  );
+
 describe('TurnScreen', () => {
   test('shows whose turn it is and one place button for every gap in the timeline', () => {
-    const html = renderToStaticMarkup(<TurnScreen view={turnView(placing)} onPlay={noop} onPlace={noop} />);
+    const html = turnScreen('playing', true);
     expect(html).toContain('Ann');
     expect(html.match(/data-slot=/g)).toHaveLength(3);
+    expect(html).not.toContain('disabled');
+  });
+
+  test('a card cannot be placed before the song was heard', () => {
+    const html = turnScreen('loading', false);
+    expect(html.match(/data-slot="\d" disabled/g)).toHaveLength(3);
+  });
+
+  test('says when the song could not be loaded and offers to try again', () => {
+    const html = turnScreen('failed', false);
+    expect(html).toContain('could not be loaded');
+    expect(html).toContain('Try again');
   });
 
   test('the turn screen never receives the hidden song', () => {
     const view = turnView(placing);
-    const text = JSON.stringify(view) + renderToStaticMarkup(<TurnScreen view={view} onPlay={noop} onPlace={noop} />);
+    const text = JSON.stringify(view) + turnScreen('playing', true);
     expect(text).not.toContain('Secret Title');
     expect(text).not.toContain('Secret Artist');
     expect(text).not.toContain('1987');

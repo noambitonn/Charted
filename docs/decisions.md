@@ -29,8 +29,9 @@
 - **Cost:** an account with Supabase and its free-tier limits; one more external service the game depends on. The service key must never reach the browser or git.
 - **When:** from turn 2. Turn 1 does not use it.
 
-## 7. The preview endpoint (open: decide before building it)
-- **Option A:** a small local Node endpoint next to Vite (as the turn 1 spec says). Simple, no account, works only while my computer is on.
-- **Option B:** a Supabase Edge Function. Works from any phone and is ready for turn 3, but needs the Supabase account already in turn 1.
-- **Recommendation:** A for turn 1. Turn 3 needs B anyway, because for check 10 the server, not the phone, has to turn the hidden song into a preview URL.
+## 7. A local preview endpoint
+- **Why:** Deezer does not allow calls from a web page, so something outside the page has to ask it for the preview link. A small local endpoint inside the Vite server does it (`server/preview.ts`). It needs no account, no cost and no new dependency.
+- **Alternative:** a Supabase Edge Function. It works from any phone and is ready for turn 3, but needs the Supabase account already in turn 1.
+- **Cost:** it works only while my computer is on.
+- **Revisit in turn 3:** the lookup moves to Supabase, because for check 10 the server, not the phone, has to turn the hidden song into a preview URL.
 - **Risk to check early:** whether Deezer answers calls from Supabase's servers. Try one call from an Edge Function before building turn 3. If it fails, the fallback is the iTunes Search API, which also gives 30-second previews (named in `FRAMING.md`).
