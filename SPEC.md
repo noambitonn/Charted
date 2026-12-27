@@ -1,6 +1,6 @@
 # Charted — Specification
 
-> Status: v0.2, turn 1 in progress. Built: the game rules and the turn 1 screens (setup, turn, reveal, winner), covered by automated tests. Main parts still missing in turn 1: the landscape turn screen with the lock button, the two languages, the song counts tab and the saved game; the real song list (`data/songs.json`) and the Deezer preview endpoint (songs and audio are placeholders for now), and the manual check on a real phone. Turns 2 and 3 are planned, not started.
+> Status: v0.2, turn 1 in progress. Built: the game rules and the turn 1 screens (setup, turn, reveal, winner), covered by automated tests. Main parts still missing in turn 1: the landscape turn screen with the lock button, the two languages, the song counts tab and the saved game; connecting the real song list to the game (`data/songs.json` is ready, but the game still uses placeholder songs) and the Deezer preview endpoint (there is no audio yet), and the manual check on a real phone. Turns 2 and 3 are planned, not started.
 
 ## The "done" checks (agreed with the lecturer)
 Charted is done when all of these pass. The turn column says which spiral turn delivers each check.
@@ -53,7 +53,12 @@ One phone, passed between players. Players hear 30-second song previews and plac
 - **Saved game:** the game is saved on the phone after every step. After a refresh or a closed tab, it continues from the same point, with the same hidden song. The preview link is not saved; a new one is fetched. "New players" deletes the saved game.
 
 ### Songs
-- A curated list `data/songs.json` of about 160 songs (at least 120 with a preview; see "Song pool size"), each with: `deezerTrackId`, `title`, `artist`, `year` (original release year, checked by hand, not taken from the API), and `language` (`"he"` or `"en"`, needed for mixes in turn 2).
+- A curated list `data/songs.json` of 699 songs (283 in Hebrew, 416 in other languages; see "Song pool size"). Every song was checked by ear: the right recording, a full 30-second preview, and enough singing in it to recognise the song. Each song has:
+  - `deezerTrackId`, `title`, `artist`.
+  - `year`: the year the song first came out, as a single or on an album, whichever was first. It is not taken from the Deezer API. For a cover, it is the year of the version that plays; for a new recording by the same artist, it is the year of the original.
+  - `yearSource`: where the year was found.
+  - `language`: `"he"` for Hebrew, `"en"` for every other language (needed for mixes in turn 2).
+  - `styles`: one or more of `pop`, `rock`, `mizrahi`, `hiphop`, `dance`, `classics`, `eurovision`.
 - At play time, the app fetches the preview URL for the track from the Deezer API (`https://api.deezer.com/track/{id}`, field `preview`). Preview URLs expire, so they are never stored.
 - The Deezer API does not allow direct browser calls (no CORS), so the call goes through a small server endpoint that returns only `{ preview }`.
 - If a track has no preview, the app silently skips to another unused song.
@@ -146,7 +151,6 @@ The logged-in host opens a room; friends join from their own phones with the roo
 
 ## Open questions
 - How many songs are enough before players start recognising them?
-- How big should `data/songs.json` be? See "Song pool size" below.
 
 ## Song pool size (why 15 songs per player)
 - Every game uses: one starting card per player, one song per placement (right or wrong), and one song per skip (no preview). No song is used twice (check 9).
@@ -161,4 +165,4 @@ The logged-in host opens a room; friends join from their own phones with the roo
 | 8 | 94 | 108 | 120 |
 
 - With weaker guessers (an error of 15 years) a 4-player game needs about 74 songs 9 times in 10. In those rare long games the deck runs out and rule 10 decides the winner.
-- **What this means for the list:** the full list must hold at least 120 playable songs (8 players). Songs without a Deezer preview do not count. For the mix in the email example ("80s and Hebrew songs") to be playable by 4 players, and a Hebrew-only mix by 4 players, the list needs about 60 Hebrew songs. Proposed target: about 160 songs, about 60 of them in Hebrew. The draft list today has 124 songs, 22 in Hebrew.
+- **What this means for the list:** the full list must hold at least 120 playable songs (8 players). Songs without a Deezer preview do not count. For the mix in the email example ("80s and Hebrew songs") to be playable by 4 players, and a Hebrew-only mix by 4 players, the list needs about 60 Hebrew songs. The list has 699 songs, 283 of them in Hebrew, so both are covered, and a group can play several games before songs start to repeat often.
