@@ -14,8 +14,8 @@ export function RevealScreen({ state, onNext }: Props) {
       <h2 className={correct ? 'correct' : 'wrong'}>{correct ? 'Correct' : 'Wrong'}</h2>
       <div className="reveal">
         <span className="year">{song.year}</span>
-        <span className="title">{song.title}</span>
-        <span className="artist">{song.artist}</span>
+        <span className="title"><bdi>{song.title}</bdi></span>
+        <span className="artist"><bdi>{song.artist}</bdi></span>
       </div>
       <p>
         {player.name} has {player.timeline.length} of {target} cards.

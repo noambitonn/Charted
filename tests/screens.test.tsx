@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, test } from 'vitest';
 import type { FinishedState, PlacingState, Player, RevealState } from '../src/game/types';
-import { placeholderSongs } from '../src/data/placeholderSongs';
-import { minimumSongs, MAX_PLAYERS } from '../src/game/setup';
 import { RevealScreen } from '../src/ui/RevealScreen';
 import { SetupScreen } from '../src/ui/SetupScreen';
 import { TurnScreen, turnView } from '../src/ui/TurnScreen';
@@ -88,9 +86,4 @@ describe('WinnerScreen', () => {
     const html = renderToStaticMarkup(<WinnerScreen state={finished([...placing.players])} onPlayAgain={noop} onNewGame={noop} />);
     expect(html).toContain('Ann and Ben share the win');
   });
-});
-
-test('the placeholder song pool is big enough for the largest game', () => {
-  expect(placeholderSongs.length).toBeGreaterThanOrEqual(minimumSongs(MAX_PLAYERS));
-  expect(new Set(placeholderSongs.map((s) => s.deezerTrackId)).size).toBe(placeholderSongs.length);
 });

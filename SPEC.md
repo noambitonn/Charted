@@ -1,6 +1,6 @@
 # Charted — Specification
 
-> Status: v0.2, turn 1 in progress. Built: the game rules and the turn 1 screens (setup, turn, reveal, winner), covered by automated tests. Main parts still missing in turn 1: the landscape turn screen with the lock button, the two languages, the song counts tab and the saved game; connecting the real song list to the game (`data/songs.json` is ready, but the game still uses placeholder songs) and the Deezer preview endpoint (there is no audio yet), and the manual check on a real phone. Turns 2 and 3 are planned, not started.
+> Status: v0.2, turn 1 in progress. Built: the game rules, the turn 1 screens (setup, turn, reveal, winner) and the real song list, covered by automated tests. Main parts still missing in turn 1: the landscape turn screen with the lock button, the two languages, the song counts tab and the saved game; the Deezer preview endpoint (there is no audio yet), and the manual check on a real phone. Turns 2 and 3 are planned, not started.
 
 ## The "done" checks (agreed with the lecturer)
 Charted is done when all of these pass. The turn column says which spiral turn delivers each check.

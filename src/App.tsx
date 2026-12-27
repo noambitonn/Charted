@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { placeholderSongs } from './data/placeholderSongs';
+import songs from '../data/songs.json';
 import { createGame, nextTurn, placeSong } from './game/game';
 import { DEFAULT_TARGET } from './game/setup';
 import type { GameState } from './game/types';
@@ -22,7 +22,7 @@ export function App() {
   const start = (names: string[], target: number) => {
     setSettings({ names, target });
     try {
-      setGame(createGame(names, target, placeholderSongs, Math.random));
+      setGame(createGame(names, target, songs, Math.random));
       setPlaying(false);
       setError(null);
     } catch (e) {
