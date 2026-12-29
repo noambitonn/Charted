@@ -1177,6 +1177,37 @@
   min-width: 0;
 }
 
+.setup header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.setup .back {
+  width: 44px;
+  margin-block: -4px;
+  margin-inline-start: -12px;
+  padding: 10px;
+  background: none;
+  color: var(--burgundy);
+}
+
+.setup .back svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Back points to where reading starts. */
+[dir='rtl'] .back svg {
+  transform: scaleX(-1);
+}
+
 .setup ol {
   display: grid;
   grid-template-columns: minmax(0, 240px);

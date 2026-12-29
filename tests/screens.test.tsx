@@ -34,8 +34,12 @@ const placing: PlacingState = {
 
 describe('SetupScreen', () => {
   const setup = (props: Partial<ComponentProps<typeof SetupScreen>> = {}) =>
-    renderToStaticMarkup(<SetupScreen language="en" onStart={noop} onHowToPlay={noop} {...props} />);
+    renderToStaticMarkup(<SetupScreen language="en" onStart={noop} onHowToPlay={noop} onBack={noop} {...props} />);
   const inputs = (html: string) => html.match(/<input[^>]*type="text"/g);
+
+  test('has a button back to the opening screen', () => {
+    expect(setup()).toContain('aria-label="Back"');
+  });
 
   test('starts with two name fields and the default target of 10', () => {
     expect(inputs(setup())).toHaveLength(2);

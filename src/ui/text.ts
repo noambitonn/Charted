@@ -17,6 +17,7 @@ interface Texts {
   /** Before and after the picture of the share button. */
   readonly tapShare: readonly [before: string, after: string];
   readonly homeScreenSteps: readonly string[];
+  readonly back: string;
   readonly whoPlays: string;
   readonly nameOf: (player: number) => string;
   readonly remove: (name: string) => string;
@@ -79,6 +80,7 @@ export const texts: Record<Language, Texts> = {
       'בוחרים "הוספה למסך הבית". אולי צריך לגלול קצת למטה.',
       'פותחים את המשחק מהאייקון החדש, והוא ממלא את כל המסך.',
     ],
+    back: 'חזרה',
     whoPlays: 'מי משחק?',
     nameOf: (player) => `שם ${player}`,
     remove: (name) => `להוריד את ${name}`,
@@ -148,6 +150,7 @@ export const texts: Record<Language, Texts> = {
       'Choose "Add to Home Screen". You may need to scroll down.',
       'Open the game from its new icon, and it fills the whole screen.',
     ],
+    back: 'Back',
     whoPlays: "Who's playing?",
     nameOf: (player) => `Player ${player}`,
     remove: (name) => `Remove ${name}`,

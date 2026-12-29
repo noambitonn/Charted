@@ -1,6 +1,6 @@
 # Charted — Specification
 
-> Status: v0.3, turn 1 in progress. Built: the game rules, the song draw by decade, the turn 1 screens in their final look (landscape, with the Lock button), the real song list, the sound (the Deezer preview endpoint), the saved game and the two languages, covered by automated tests. Main part still missing in turn 1: the manual check on a real phone. Turns 2 and 3 are planned, not started.
+> Status: v0.3, turn 1 in progress. Built: the game rules, the song draw by decade, the turn 1 screens in their final look (landscape, with the Lock button), the real song list, the sound (the Deezer preview endpoint), the saved game and the two languages, covered by automated tests. The manual check on a real phone passed in Hebrew; a game in English on the phone is still to be checked. Turns 2 and 3 are planned, not started.
 
 ## The "done" checks (agreed with the lecturer)
 Charted is done when all of these pass. The turn column says which spiral turn delivers each check.
@@ -59,6 +59,7 @@ The look was first tried in a separate sketch, which is not part of this reposit
 - **Keyboard, on a computer only:** Enter or Space press the button on screens that have a single action (start, Lock, next turn or winner screen), and a small "Enter" hint is shown on that button. The left and right arrow keys move the slot. Phones use touch only and show no hint.
 - **Room for tokens:** the layout leaves space for tokens, but nothing about them is shown in this turn. See "Later round: tokens".
 - **Languages:** every screen and message is available in Hebrew (right to left) and English (left to right). The app opens in Hebrew, a small button in the top corner of the opening screen switches the language, and the phone remembers the choice. Song titles and artists stay in their original language.
+- **Back:** the setup screen has a small back arrow to the opening screen, for example to change the language. The names and the target that were filled in stay. There is no back button during the game.
 - **Full screen:** on a phone, the opening screen has a small "Full screen" button in the other top corner. An iPhone does not let a page hide the browser's bars, so there the button opens a short guide in three steps: tap Share, choose "Add to Home Screen", and open the game from its icon. On other touch devices the button fills the screen right away. It is not shown on a computer, or when the bars are already hidden.
 - **Saved game:** the game is saved on the phone after every step. After a refresh or a closed tab, the opening screen offers "New game" as the main button, and next to it "Continue", together with "How to play". A game that has a winner, or that was not touched for 12 hours, is deleted and not offered. Continue returns to the same point, with the same hidden song. New game opens the setup screen, and the saved game is replaced only when the new one starts. The preview link is not saved; a new one is fetched after the tap on Continue, which also lets the browser play sound. If the browser refuses to save, the game still works, without saving.
 

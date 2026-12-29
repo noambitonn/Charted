@@ -30,7 +30,7 @@ const storage = () => window.localStorage;
 
 export function App() {
   const { language, switchLanguage } = useLanguage();
-  const [saved] = useState(() => loadGame(storage));
+  const [saved, setSaved] = useState(() => loadGame(storage));
   const [settings, setSettings] = useState<Settings>(saved?.settings ?? { names: ['', ''], target: DEFAULT_TARGET });
   const [game, setGame] = useState<GameState | null>(null);
   const [turnChange, setTurnChange] = useState<TurnChange | null>(null);
@@ -66,6 +66,7 @@ export function App() {
     try {
       setGame(createGame(names, target, songs, Math.random));
       setTurnChange({ from: null });
+      setSaved(null);
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -73,8 +74,10 @@ export function App() {
   };
 
   /** Continues from the same point. The tap that calls it also lets the browser play sound. */
-  const continueGame = ({ game: state, turnChange: change }: SavedGame) => {
+  const continueGame = ({ game: state, settings: chosen, turnChange: change }: SavedGame) => {
     setOpened(true);
+    setSaved(null);
+    setSettings(chosen);
     setGame(state);
     setTurnChange(change);
     if (state.phase !== 'placing') return;
@@ -110,6 +113,11 @@ export function App() {
             error={error}
             onStart={startGame}
             onHowToPlay={openRules}
+            onBack={(names, target) => {
+              setSettings({ names, target });
+              setError(null);
+              setOpened(false);
+            }}
           />
         ) : (
           <OpeningScreen

@@ -23,6 +23,8 @@ interface Props {
   error?: string | null;
   onStart: (names: string[], target: number) => void;
   onHowToPlay: () => void;
+  /** Goes back to the opening screen, with what was filled in so far. */
+  onBack: (names: string[], target: number) => void;
 }
 
 export function SetupScreen({
@@ -32,6 +34,7 @@ export function SetupScreen({
   error,
   onStart,
   onHowToPlay,
+  onBack,
 }: Props) {
   const text = texts[language];
   const [names, setNames] = useState<string[]>([...initialNames]);
@@ -43,7 +46,14 @@ export function SetupScreen({
   return (
     <Stage language={language} className="setup">
       <div className="who">
-        <h2>{text.whoPlays}</h2>
+        <header>
+          <button type="button" className="back" aria-label={text.back} onClick={() => onBack(names, target)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 12H4M11 5 4 12 11 19" />
+            </svg>
+          </button>
+          <h2>{text.whoPlays}</h2>
+        </header>
         <ol className={names.length > 3 ? 'two-columns' : undefined}>
           {names.map((name, i) => (
             <li key={i}>
