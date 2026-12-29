@@ -29,7 +29,7 @@ interface TurnState extends BaseState {
 /** The current player is listening and choosing a slot. `song` is still hidden. */
 export interface PlacingState extends TurnState {
   readonly phase: 'placing';
-  /** Where the face-down card stands. Null until the player chooses a slot. */
+  /** Where the face-down card stands. Null until the player moves it from the middle. */
   readonly slot: number | null;
   /** Whether the song was heard. The card can be locked only after that. */
   readonly songStarted: boolean;

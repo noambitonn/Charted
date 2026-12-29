@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { middleSlot } from '../game/game';
 import type { Song } from '../game/types';
 import { Cassette, FaceDownCassette } from './Cassette';
 import { Row, useRowLayout } from './Row';
-import { cardAt, middleSlot, slotAt } from './rowLayout';
+import { cardAt, slotAt } from './rowLayout';
 
 /** A finger that moved less than this is tapping, not sliding. */
 const SLIDE_PX = 10;

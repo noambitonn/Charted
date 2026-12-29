@@ -50,6 +50,11 @@ export function createGame(
   };
 }
 
+/** Where the face-down card waits before the player moves it. */
+export function middleSlot(cardCount: number): number {
+  return Math.ceil(cardCount / 2);
+}
+
 /** Moves the face-down card. It can move freely until it is locked, and not after that. */
 export function chooseSlot(state: GameState, slot: number): GameState {
   if (state.phase !== 'placing') return state;
@@ -65,13 +70,14 @@ export function markSongStarted(state: GameState, song: Song): GameState {
 }
 
 export function canLock(state: PlacingState): boolean {
-  return state.songStarted && state.slot !== null;
+  return state.songStarted;
 }
 
-/** Makes the chosen slot final and reveals the song. Does nothing while locking is not allowed. */
+/** Makes the card's slot final and reveals the song. A card that was not moved is locked where it waits. */
 export function lockCard(state: GameState): GameState {
   if (state.phase !== 'placing' || !canLock(state)) return state;
-  return placeSong(state, state.slot!);
+  const { length } = state.players[state.currentPlayerIndex]!.timeline;
+  return placeSong(state, state.slot ?? middleSlot(length));
 }
 
 export function placeSong(state: PlacingState, slot: number): RevealState {

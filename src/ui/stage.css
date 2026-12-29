@@ -287,6 +287,23 @@
   transition: left 0.15s ease-out, top 0.15s ease-out;
 }
 
+/* Until it is moved or locked, the face-down cassette is held above the row and swings. */
+.row .waiting .cassette {
+  transform: translateY(-10px);
+  box-shadow: 0 14px 10px #3c1e1440;
+  animation: held 1.6s ease-in-out infinite;
+}
+
+@keyframes held {
+  0%,
+  100% {
+    transform: translateY(-10px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(2deg);
+  }
+}
+
 .row .chosen {
   border-radius: 8px;
   box-shadow: 0 0 0 8px #bfc0ba, 0 0 0 11px var(--burgundy);

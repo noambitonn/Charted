@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import type { SoundStatus } from '../audio/player';
-import { canLock } from '../game/game';
+import { canLock, middleSlot } from '../game/game';
 import type { PlacingState, Song } from '../game/types';
 import { CassetteRow } from './CassetteRow';
-import { middleSlot } from './rowLayout';
 import { MainButton, ScoreStrip, Stage, type Score } from './Stage';
 import { slotText, texts, type Language } from './text';
 import { isPressKey, useKeys } from './useKeys';
@@ -72,7 +71,8 @@ export function TurnScreen({ view, sound, language = 'he', onPlay, onStop, onCho
         </h2>
         <button
           type="button"
-          className="play"
+          key={nudges}
+          className={nudges > 0 ? 'play nudge' : 'play'}
           disabled={sound === 'loading'}
           onClick={(event) => {
             // After a mouse click, Enter goes back to locking the card.
@@ -84,8 +84,7 @@ export function TurnScreen({ view, sound, language = 'he', onPlay, onStop, onCho
           {text.play[sound]}
         </button>
         <p
-          key={nudges}
-          className={`where${sound === 'failed' ? ' failed' : ''}${nudges > 0 ? ' nudge' : ''}`}
+          className={sound === 'failed' ? 'where failed' : 'where'}
           role="status"
         >
           {sound === 'failed' ? text.loadFailed : slotText(years, view.slot, text)}

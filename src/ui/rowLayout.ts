@@ -94,8 +94,3 @@ export function cardAt(x: number, y: number, layout: RowLayout, faceDownIndex: n
   if (index === -1 || index === faceDownIndex) return null;
   return index < faceDownIndex ? index : index - 1;
 }
-
-/** Where the face-down cassette waits before the player chooses a slot. */
-export function middleSlot(cardCount: number): number {
-  return Math.ceil(cardCount / 2);
-}

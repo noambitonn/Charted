@@ -94,9 +94,9 @@ describe('TurnScreen', () => {
     expect(html).toContain('1/10');
   });
 
-  test('lock is available only after the song was heard and a slot was chosen', () => {
+  test('lock is available once the song was heard, even if the card was not moved', () => {
     expect(lockButton(turnScreen('loading', { slot: 1 }))).toContain('disabled');
-    expect(lockButton(turnScreen('playing', { songStarted: true }))).toContain('disabled');
+    expect(lockButton(turnScreen('playing', { songStarted: true }))).not.toContain('disabled');
     expect(lockButton(turnScreen('playing', { songStarted: true, slot: 1 }))).not.toContain('disabled');
   });
 
@@ -107,6 +107,13 @@ describe('TurnScreen', () => {
     [2, 'After 1999'],
   ])('slot %s is described as "%s"', (slot, text) => {
     expect(turnScreen('playing', { slot })).toContain(text);
+  });
+
+  test('the face-down card is held above the row until it is moved', () => {
+    expect(turnScreen('playing')).toContain('class="place waiting"');
+    const chosen = turnScreen('playing', { slot: 1 });
+    expect(chosen).toContain('class="place chosen"');
+    expect(chosen).not.toContain('waiting');
   });
 
   test('is shown in Hebrew from right to left, with the years still from left to right', () => {
@@ -154,7 +161,7 @@ describe('keyAction', () => {
   test('Enter and Space lock the card, but only when locking is allowed', () => {
     for (const key of ['Enter', ' ']) {
       expect(keyAction(key, view({ slot: 1 }))).toEqual({ type: 'lock' });
-      expect(keyAction(key, view())).toBeNull();
+      expect(keyAction(key, view())).toEqual({ type: 'lock' });
       expect(keyAction(key, view({ slot: 1, songStarted: false }))).toBeNull();
     }
   });

@@ -107,8 +107,10 @@ describe('choosing a slot and locking', () => {
     expect(lockCard(locked)).toBe(locked);
   });
 
-  test('lock is refused without a slot', () => {
-    expect(lockCard(heard)).toBe(heard);
+  test('a card that was not moved is locked in the middle, where it waits', () => {
+    expect(expectPhase(lockCard(heard), 'reveal').slot).toBe(1);
+    const longer = placing({ songStarted: true, players: [player('Ann', 1960, 1970, 1980), player('Ben', 1990)] });
+    expect(expectPhase(lockCard(longer), 'reveal').slot).toBe(2);
   });
 
   test('lock is refused before the song has started', () => {

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { cardAt, middleSlot, REELS, rowLayout, slotAt, tapePieces } from '../src/ui/rowLayout';
+import { middleSlot } from '../src/game/game';
+import { cardAt, REELS, rowLayout, slotAt, tapePieces } from '../src/ui/rowLayout';
 
 const WIDTH = 780;
 const HEIGHT = 250;
