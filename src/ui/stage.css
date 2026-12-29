@@ -102,6 +102,28 @@
   font-weight: 500;
 }
 
+.stage .language {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  inset-inline-end: 14px;
+  min-width: 40px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 99px;
+  color: var(--burgundy);
+  background: var(--light);
+  box-shadow: 0 0 0 1.5px var(--burgundy);
+  font: 600 14px/28px Rubik, system-ui, sans-serif;
+}
+
+/* A bigger area for the finger than what is drawn. */
+.stage .language::after {
+  position: absolute;
+  inset: -10px;
+  content: '';
+}
+
 .scores-strip li {
   display: flex;
   gap: 5px;
@@ -131,11 +153,10 @@
 }
 
 .turn-bar h2 {
+  display: flex;
   min-width: 0;
   margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: pre;
   font-family: var(--title);
   padding-bottom: 3px;
   font-size: 32px;
@@ -157,6 +178,13 @@
 .stage button:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
+}
+
+/* A long name loses its end, whatever the language around it. */
+.turn-bar h2 bdi {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .stage .main {
@@ -1284,6 +1312,16 @@
 }
 
 @container frame (max-width: 740px) {
+  .scores-strip {
+    gap: 3px;
+    font-size: 12px;
+  }
+
+  .scores-strip li {
+    gap: 3px;
+    padding: 2px 6px;
+  }
+
   .finished h2 {
     font-size: 30px;
   }

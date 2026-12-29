@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import type { FinishedState } from '../game/types';
 import { MiniCassette } from './Cassette';
 import { DiscoLights } from './DiscoLights';
-import { Stage } from './Stage';
+import { Named, Stage } from './Stage';
 import { texts, type Language } from './text';
 
 const SPARKLE_COLORS = ['#d9a441', '#7b1b1c', '#496c89', '#a9c0d4'];
@@ -59,14 +59,19 @@ export function WinnerScreen({ state, language = 'he', onPlayAgain, onNewGame }:
       <Sparkles />
       <div className="results">
         <h2>
-          {winners.length > 1 ? text.tie : text.wins}{' '}
-          {winners.map(({ name }, i) => (
-            <Fragment key={name}>
-              {i > 0 && ', '}
-              <bdi>{name}</bdi>
-            </Fragment>
-          ))}
-          {winners.length === 1 && '!'}
+          {winners.length === 1 ? (
+            <Named phrase={text.wins} name={winners[0]!.name} />
+          ) : (
+            <>
+              {text.tie}{' '}
+              {winners.map(({ name }, i) => (
+                <Fragment key={name}>
+                  {i > 0 && ', '}
+                  <bdi>{name}</bdi>
+                </Fragment>
+              ))}
+            </>
+          )}
         </h2>
         {deckRanOut && <p>{text.deckRanOut}</p>}
         <ol>
@@ -90,7 +95,7 @@ export function WinnerScreen({ state, language = 'he', onPlayAgain, onNewGame }:
         {winners.map(({ name, timeline }) => (
           <div key={name} className="mixtape">
             <h3>
-              {text.mixtapeOf} <bdi>{name}</bdi>
+              <Named phrase={text.mixtapeOf} name={name} />
             </h3>
             <div className="tapes" dir="ltr">
               {timeline.map((song) => (

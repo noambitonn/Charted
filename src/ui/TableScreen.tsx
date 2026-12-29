@@ -84,7 +84,7 @@ export function TableScreen({
         label={text.table}
       />
       <div className={first && !arrived ? 'order drawing' : 'order'} role="status">
-        <p className="order-head">{first ? text.picked : arrived ? text.turnOf : text.turnOrder}</p>
+        <p className="order-head">{first ? text.picked : arrived ? text.nextUp : text.turnOrder}</p>
         {(first || arrived) && <h2><bdi>{players[currentPlayerIndex]!.name}</bdi></h2>}
         <ol>
           {players.map(({ name }, i) => (

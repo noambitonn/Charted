@@ -66,7 +66,7 @@ describe('SetupScreen', () => {
 test('the rules are explained in both languages, step by step', () => {
   expect(texts.he.rules).toHaveLength(texts.en.rules.length);
   const html = renderToStaticMarkup(<HowToPlay language="en" onClose={noop} />);
-  for (const rule of texts.en.rules) expect(html).toContain(rule);
+  for (const rule of texts.en.rules) expect(html).toContain(rule.replaceAll("'", '&#x27;'));
 });
 
 const turnScreen = (sound: SoundStatus, overrides: Partial<PlacingState> = {}, language: Language = 'en') =>
@@ -87,7 +87,7 @@ const lockButton = (html: string) => html.match(/<button[^>]*class="main lock"[^
 describe('TurnScreen', () => {
   test('shows whose turn it is, every card of that player and how many cards everyone has', () => {
     const html = turnScreen('playing');
-    expect(html).toContain('Turn of <bdi>Ann</bdi>');
+    expect(html).toContain('<bdi>Ann</bdi>&#x27;s turn');
     expect(html.match(/data-card=/g)).toHaveLength(2);
     expect(html).toContain('1970');
     expect(html).toContain('1999');
@@ -127,13 +127,13 @@ describe('TurnScreen', () => {
 
   test('says when the song could not be loaded and offers to try again', () => {
     const html = turnScreen('failed');
-    expect(html).toContain('could not be loaded');
+    expect(html).toContain('Check your internet connection');
     expect(html).toContain('Try again');
   });
 
   test('the play button stops the song while it plays', () => {
     expect(turnScreen('playing')).toContain('Stop');
-    expect(turnScreen('stopped')).toContain('Again');
+    expect(turnScreen('stopped')).toContain('Replay');
   });
 
   test('shows the tape only in a zigzag', () => {
@@ -225,15 +225,15 @@ describe('RevealScreen', () => {
   });
 
   test('the button leads to the next player', () => {
-    expect(revealScreen(reveal())).toContain('Turn of <bdi>Ben</bdi>');
-    expect(revealScreen(reveal({ currentPlayerIndex: 1 }))).toContain('Turn of <bdi>Ann</bdi><kbd');
+    expect(revealScreen(reveal())).toContain('<bdi>Ben</bdi>&#x27;s turn');
+    expect(revealScreen(reveal({ currentPlayerIndex: 1 }))).toContain('<bdi>Ann</bdi>&#x27;s turn<kbd');
   });
 
   test('after the winning card, or when no song is left, the button leads to the winner', () => {
     for (const state of [reveal({ target: 3 }), reveal({ deck: [] })]) {
       const html = revealScreen(state);
       expect(html).toContain('See who won');
-      expect(html).not.toContain('Turn of <bdi>Ben</bdi>');
+      expect(html).not.toContain('<bdi>Ben</bdi>&#x27;s turn');
     }
   });
 });
@@ -255,8 +255,8 @@ describe('TableScreen', () => {
 
   test('before the first turn it shows who was picked, with a button to start', () => {
     const html = table(null);
-    expect(html).toContain('The draw picked who starts');
-    expect(html).toContain('Ready, start');
+    expect(html).toContain('First up');
+    expect(html).toContain('Ready, let&#x27;s go');
     expect(marked(html)).toEqual(['1', 'Ann']);
     expect(table(null, undefined, 'he')).toContain('מוכנים, להתחיל');
   });
@@ -271,7 +271,7 @@ describe('TableScreen', () => {
   test('between turns there is no button, because the turn starts by itself', () => {
     const html = table(0, 'arrived');
     expect(html).not.toContain('<button');
-    expect(html).toContain('The turn starts now');
+    expect(html).toContain('Starting now');
   });
 });
 
@@ -288,7 +288,7 @@ describe('WinnerScreen', () => {
 
   test('names a single winner and shows all of their cards', () => {
     const html = winner({});
-    expect(html).toContain('The winner is <bdi>Ann</bdi>');
+    expect(html).toContain('<bdi>Ann</bdi> wins!');
     expect(html.match(/cassette mini/g)).toHaveLength(2);
     expect(html).not.toContain('ran out');
   });
@@ -302,7 +302,7 @@ describe('WinnerScreen', () => {
 
   test('names shared winners when the deck ran out on a tie', () => {
     const html = winner({ target: 10, winners: placing.players });
-    expect(html).toContain('A tie! <bdi>Ann</bdi>, <bdi>Ben</bdi>');
+    expect(html).toContain('It&#x27;s a tie! <bdi>Ann</bdi>, <bdi>Ben</bdi>');
     expect(html).toContain('ran out');
   });
 });
@@ -317,7 +317,7 @@ test('no screen shows anything about tokens', () => {
 
 describe('OpeningScreen', () => {
   const opening = (onContinue?: () => void) =>
-    renderToStaticMarkup(<OpeningScreen language="en" onContinue={onContinue} onStart={noop} onHowToPlay={noop} />);
+    renderToStaticMarkup(<OpeningScreen language="en" onContinue={onContinue} onStart={noop} onHowToPlay={noop} onSwitchLanguage={noop} />);
 
   test('offers to start a game and to read the rules', () => {
     expect(opening()).toContain('Start a game');

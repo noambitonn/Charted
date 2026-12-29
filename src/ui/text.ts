@@ -3,6 +3,9 @@ import type { NameProblem } from '../game/setup';
 
 export type Language = 'he' | 'en';
 
+/** What is written before and after a player's name. */
+export type AroundName = readonly [before: string, after: string];
+
 interface Texts {
   readonly startGame: string;
   readonly continueGame: string;
@@ -22,7 +25,7 @@ interface Texts {
   readonly letsPlay: string;
   readonly howToListen: string;
   readonly listening: string;
-  readonly turnOf: string;
+  readonly turnOf: AroundName;
   readonly play: Record<SoundStatus, string>;
   readonly loadFailed: string;
   readonly choosePlace: string;
@@ -35,18 +38,18 @@ interface Texts {
   readonly correct: string;
   readonly wrong: string;
   readonly released: (year: number) => string;
-  /** Before a player's name on the button to the next turn. */
-  readonly nextTurnOf: string;
+  /** Above the name of the player whose turn starts. */
+  readonly nextUp: string;
   readonly seeWinner: string;
   readonly picked: string;
   readonly turnOrder: string;
   readonly ready: string;
   readonly startsNow: string;
   readonly table: string;
-  readonly wins: string;
+  readonly wins: AroundName;
   readonly tie: string;
   readonly deckRanOut: string;
-  readonly mixtapeOf: string;
+  readonly mixtapeOf: AroundName;
   readonly playAgain: string;
   readonly newPlayers: string;
 }
@@ -82,7 +85,7 @@ export const texts: Record<Language, Texts> = {
     letsPlay: 'להתחיל לשחק',
     howToListen: 'איך שומעים את השיר:',
     listening: 'בכל תור השיר מתנגן כאן בטלפון, עד 30 שניות, בלי שם ובלי זמר. צריך חיבור לאינטרנט.',
-    turnOf: 'התור של',
+    turnOf: ['התור של ', ''],
     play: {
       loading: 'טוען…',
       playing: '■ לעצור',
@@ -101,17 +104,17 @@ export const texts: Record<Language, Texts> = {
     correct: 'נכון!',
     wrong: 'לא הפעם',
     released: (year) => `יצא ב-${year}`,
-    nextTurnOf: 'התור של',
+    nextUp: 'התור של',
     seeWinner: 'לראות מי ניצח',
     picked: 'ההגרלה בחרה מי מתחיל',
     turnOrder: 'סדר התורות',
     ready: 'מוכנים, להתחיל',
     startsNow: 'התור מתחיל עכשיו',
     table: 'השולחן, והקלטות של כל השחקנים',
-    wins: 'הניצחון של',
+    wins: ['הניצחון של ', '!'],
     tie: 'תיקו!',
     deckRanOut: 'השירים נגמרו, אז מי שאסף הכי הרבה קלטות ניצח.',
-    mixtapeOf: 'המיקסטייפ של',
+    mixtapeOf: ['המיקסטייפ של ', ''],
     playAgain: 'עוד סיבוב, אותם שחקנים',
     newPlayers: 'שחקנים חדשים',
   },
@@ -121,21 +124,21 @@ export const texts: Record<Language, Texts> = {
     newGame: 'New game',
     howToPlay: 'How to play',
     rules: [
-      'Everyone starts with one open card that shows its year.',
-      'On each turn a song plays, without its title, artist or year.',
-      'Slide the face-down card to its place by year. You can change it until you tap Lock.',
-      'Right? The card stays in your row. Wrong? It leaves the game. An equal year counts as right.',
-      'Tap an open card to enlarge it and see the full names.',
-      'The first to reach the number of cards you chose wins.',
+      'Everyone starts with one face-up card that shows its year.',
+      'On each turn, a song plays. Its title, artist and year stay hidden.',
+      'Slide the face-down card to where it belongs by year. You can move it until you tap Lock.',
+      "Right? The card stays in your row. Wrong? It's out of the game. The same year counts as right.",
+      'Tap a face-up card to enlarge it and see the full names.',
+      'The first player to collect the number of cards you chose wins.',
     ],
     gotIt: 'Got it',
-    whoPlays: 'Who is playing?',
-    nameOf: (player) => `Name ${player}`,
+    whoPlays: "Who's playing?",
+    nameOf: (player) => `Player ${player}`,
     remove: (name) => `Remove ${name}`,
     addPlayer: '+ Add a player',
     nameProblems: {
       count: 'Enter 2 to 8 players.',
-      length: 'Every player needs a name, up to 20 characters.',
+      length: 'Every player needs a name of up to 20 characters.',
       duplicate: 'Each player needs a different name.',
     },
     howMany: 'How many cards to win?',
@@ -143,38 +146,38 @@ export const texts: Record<Language, Texts> = {
     more: 'More',
     withStartingCard: 'including the starting card',
     letsPlay: "Let's play",
-    howToListen: 'How you hear the song:',
-    listening: 'On each turn it plays on this phone, up to 30 seconds, without its title or artist. This needs the internet.',
-    turnOf: 'Turn of',
+    howToListen: "How you'll hear the song:",
+    listening: 'On each turn, it plays on this phone for up to 30 seconds, without its title or artist. You need an internet connection.',
+    turnOf: ['', "'s turn"],
     play: {
       loading: 'Loading…',
       playing: '■ Stop',
-      stopped: '↻ Again',
+      stopped: '↻ Replay',
       blocked: '▶ Play',
       failed: 'Try again',
     },
-    loadFailed: 'The song could not be loaded. Check the internet connection.',
+    loadFailed: "The song didn't load. Check your internet connection.",
     choosePlace: 'Where does this song go?',
     before: (year) => `Before ${year}`,
     after: (year) => `After ${year}`,
     between: (from, to) => `Between ${from} and ${to}`,
     lock: 'Lock',
-    timeline: 'The cards by year, from the oldest to the newest',
-    turnPhone: 'Turn the phone on its side',
-    correct: 'Correct',
-    wrong: 'Wrong',
+    timeline: 'The cards by year, from oldest to newest',
+    turnPhone: 'Turn your phone sideways',
+    correct: 'Correct!',
+    wrong: 'Wrong!',
     released: (year) => `Released in ${year}`,
-    nextTurnOf: 'Turn of',
+    nextUp: 'Next up',
     seeWinner: 'See who won',
-    picked: 'The draw picked who starts',
+    picked: 'First up',
     turnOrder: 'Turn order',
-    ready: 'Ready, start',
-    startsNow: 'The turn starts now',
-    table: 'The table, with the cards of all the players',
-    wins: 'The winner is',
-    tie: 'A tie!',
-    deckRanOut: 'The songs ran out, so whoever has the most cards wins.',
-    mixtapeOf: 'The mixtape of',
+    ready: "Ready, let's go",
+    startsNow: 'Starting now',
+    table: "The table, with everyone's cards",
+    wins: ['', ' wins!'],
+    tie: "It's a tie!",
+    deckRanOut: 'The songs ran out, so the most cards wins.',
+    mixtapeOf: ['', "'s mixtape"],
     playAgain: 'Play again',
     newPlayers: 'New players',
   },

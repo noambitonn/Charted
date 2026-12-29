@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { frameIn } from './frame';
-import { texts, type Language } from './text';
+import { texts, type AroundName, type Language } from './text';
 
 interface StageProps {
   language: Language;
@@ -52,6 +52,17 @@ export function MainButton({ className = '', waiting, onClick, children }: Butto
       {children}
       <kbd aria-hidden="true">Enter</kbd>
     </button>
+  );
+}
+
+/** A short phrase around a player's name, which keeps its own direction. */
+export function Named({ phrase: [before, after], name }: { phrase: AroundName; name: string }) {
+  return (
+    <>
+      {before}
+      <bdi>{name}</bdi>
+      {after}
+    </>
   );
 }
 

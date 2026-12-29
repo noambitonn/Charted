@@ -3,7 +3,7 @@ import type { SoundStatus } from '../audio/player';
 import { canLock, middleSlot } from '../game/game';
 import type { PlacingState, Song } from '../game/types';
 import { CassetteRow } from './CassetteRow';
-import { MainButton, ScoreStrip, Stage, type Score } from './Stage';
+import { MainButton, Named, ScoreStrip, Stage, type Score } from './Stage';
 import { slotText, texts, type Language } from './text';
 import { isPressKey, useKeys } from './useKeys';
 
@@ -67,7 +67,7 @@ export function TurnScreen({ view, sound, language = 'he', onPlay, onStop, onCho
       <ScoreStrip players={view.players} current={view.currentPlayerIndex} target={view.target} />
       <header className="turn-bar">
         <h2>
-          {text.turnOf} <bdi>{view.players[view.currentPlayerIndex]!.name}</bdi>
+          <Named phrase={text.turnOf} name={view.players[view.currentPlayerIndex]!.name} />
         </h2>
         <button
           type="button"

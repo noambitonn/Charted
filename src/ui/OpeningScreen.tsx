@@ -26,10 +26,12 @@ interface Props {
   onContinue?: () => void;
   onStart: () => void;
   onHowToPlay: () => void;
+  onSwitchLanguage: () => void;
 }
 
-export function OpeningScreen({ language = 'he', onContinue, onStart, onHowToPlay }: Props) {
+export function OpeningScreen({ language = 'he', onContinue, onStart, onHowToPlay, onSwitchLanguage }: Props) {
   const text = texts[language];
+  const other = language === 'he' ? 'en' : 'he';
   return (
     <Stage language={language} className="opening" bare>
       <div className="poster" dir="ltr">
@@ -57,6 +59,15 @@ export function OpeningScreen({ language = 'he', onContinue, onStart, onHowToPla
           </button>
         </div>
       </div>
+      <button
+        type="button"
+        className="language"
+        lang={other}
+        aria-label={other === 'en' ? 'English' : 'עברית'}
+        onClick={onSwitchLanguage}
+      >
+        {other === 'en' ? 'EN' : 'עב'}
+      </button>
     </Stage>
   );
 }

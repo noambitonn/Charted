@@ -11,6 +11,7 @@ import { RevealScreen } from './ui/RevealScreen';
 import { SetupScreen } from './ui/SetupScreen';
 import { TableScreen } from './ui/TableScreen';
 import { TurnScreen, turnView } from './ui/TurnScreen';
+import { useLanguage } from './ui/useLanguage';
 import { WinnerScreen } from './ui/WinnerScreen';
 
 interface Settings {
@@ -26,6 +27,7 @@ interface TurnChange {
 const storage = () => window.localStorage;
 
 export function App() {
+  const { language, switchLanguage } = useLanguage();
   const [saved] = useState(() => loadGame(storage));
   const [settings, setSettings] = useState<Settings>(saved?.settings ?? { names: ['', ''], target: DEFAULT_TARGET });
   const [game, setGame] = useState<GameState | null>(null);
@@ -98,6 +100,7 @@ export function App() {
       <>
         {opened ? (
           <SetupScreen
+            language={language}
             initialNames={settings.names}
             initialTarget={settings.target}
             error={error}
@@ -106,28 +109,32 @@ export function App() {
           />
         ) : (
           <OpeningScreen
+            language={language}
             onContinue={saved ? () => continueGame(saved) : undefined}
             onStart={() => setOpened(true)}
             onHowToPlay={openRules}
+            onSwitchLanguage={switchLanguage}
           />
         )}
-        {showRules && <HowToPlay onClose={() => setShowRules(false)} />}
+        {showRules && <HowToPlay language={language} onClose={() => setShowRules(false)} />}
       </>
     );
   }
   if (game.phase === 'finished') {
     return (
       <WinnerScreen
+        language={language}
         state={game}
         onPlayAgain={() => startGame(settings.names, settings.target)}
         onNewGame={() => setGame(null)}
       />
     );
   }
-  if (game.phase === 'reveal') return <RevealScreen state={game} onNext={() => leaveReveal(game)} />;
+  if (game.phase === 'reveal') return <RevealScreen language={language} state={game} onNext={() => leaveReveal(game)} />;
   if (turnChange) {
     return (
       <TableScreen
+        language={language}
         players={game.players}
         currentPlayerIndex={game.currentPlayerIndex}
         lastPlayerIndex={turnChange.from}
@@ -137,6 +144,7 @@ export function App() {
   }
   return (
     <TurnScreen
+      language={language}
       view={turnView(game)}
       sound={sound}
       onPlay={() => void listen(game, player().replay())}

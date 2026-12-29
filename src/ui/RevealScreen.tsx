@@ -4,7 +4,7 @@ import type { RevealState } from '../game/types';
 import { BrokenCassette } from './BrokenCassette';
 import { Cassette, FaceDownCassette } from './Cassette';
 import { Row, useRowLayout } from './Row';
-import { MainButton, ScoreStrip, Stage } from './Stage';
+import { MainButton, Named, ScoreStrip, Stage } from './Stage';
 import { texts, type Language } from './text';
 import { isPressKey, useKeys } from './useKeys';
 
@@ -43,7 +43,7 @@ export function RevealScreen({ state, language = 'he', onNext }: Props) {
       />
       <header className="turn-bar">
         <h2>
-          {text.turnOf} <bdi>{player.name}</bdi>
+          <Named phrase={text.turnOf} name={player.name} />
         </h2>
       </header>
       <Row
@@ -73,7 +73,7 @@ export function RevealScreen({ state, language = 'he', onNext }: Props) {
           <p className="song"><bdi>{song.title}</bdi></p>
           <p className="singer"><bdi>{song.artist}</bdi></p>
           <MainButton onClick={onNext}>
-            {endsGame(state) ? text.seeWinner : <>{text.nextTurnOf} <bdi>{nextPlayer.name}</bdi></>}
+            {endsGame(state) ? text.seeWinner : <Named phrase={text.turnOf} name={nextPlayer.name} />}
           </MainButton>
         </div>
       </div>
