@@ -4,7 +4,7 @@
   --light: #f4ead5;
   --blue: #b9c8d4;
   --ink: #211d1a;
-  --title: Karantina, 'Suez One', Rubik, system-ui, sans-serif;
+  --title: 'Bebas Neue', Karantina, 'Suez One', Rubik, system-ui, sans-serif;
   --raised: 0.075em 0.075em 0 #dcc6a6;
 
   position: fixed;
@@ -369,7 +369,7 @@
 
 .cassette .year {
   flex: none;
-  font: 400 23cqw / 1 var(--title);
+  font: 400 22cqw / 1 var(--title);
 }
 
 .cassette .names {
@@ -405,7 +405,7 @@
 
 .mini .label {
   justify-content: center;
-  font: 400 34cqw / 1 var(--title);
+  font: 400 26cqw / 1 var(--title);
 }
 
 .enlarged {
@@ -430,12 +430,16 @@
   line-height: 1.1;
 }
 
+.enlarged .cassette .year {
+  font-size: 17cqw;
+}
+
 .enlarged .cassette .title {
-  font-size: 6.5cqw;
+  font-size: 5.8cqw;
 }
 
 .enlarged .cassette .artist {
-  font-size: 5.5cqw;
+  font-size: 5cqw;
 }
 
 /* The reveal. The times of the answer are also in RevealScreen.tsx. */
@@ -1192,6 +1196,14 @@
   color: var(--burgundy);
 }
 
+/* In Hebrew the title is on the right. The arrow stays on the left, so it does not point at the title. */
+[dir='rtl'] .setup .back {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  margin: 0;
+}
+
 .setup .back svg {
   display: block;
   width: 24px;
@@ -1201,11 +1213,6 @@
   stroke-width: 2.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-/* Back points to where reading starts. */
-[dir='rtl'] .back svg {
-  transform: scaleX(-1);
 }
 
 .setup ol {

@@ -82,10 +82,10 @@ export function slotAt(x: number, layout: RowLayout, faceDownIndex: number): num
   return layout.boxes.filter((box, i) => i !== faceDownIndex && box.x + layout.width / 2 < x).length;
 }
 
-/** A tap this close to the side of a card, as a part of its width, means the space next to it. */
+/** A touch this close to the side of a card, as a part of its width, means the space next to it. */
 const SIDE = 0.12;
 
-/** The open card a tap points at, or null when it is on the face-down cassette or between the cards. */
+/** The open card a touch points at, or null when it is on the face-down cassette or between the cards. */
 export function cardAt(x: number, y: number, layout: RowLayout, faceDownIndex: number): number | null {
   const { boxes, width, height } = layout;
   const index = boxes.findIndex(

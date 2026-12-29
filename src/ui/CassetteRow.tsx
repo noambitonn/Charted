@@ -5,8 +5,10 @@ import { Cassette, FaceDownCassette } from './Cassette';
 import { Row, useRowLayout } from './Row';
 import { cardAt, slotAt } from './rowLayout';
 
-/** A finger that moved less than this is tapping, not sliding. */
+/** A finger that moved less than this is tapping or holding, not sliding. */
 const SLIDE_PX = 10;
+/** Holding a card this long enlarges it. */
+const HOLD_MS = 450;
 
 interface Props {
   timeline: readonly Song[];
@@ -27,7 +29,10 @@ export function CassetteRow({ timeline, slot, label, onChoose }: Props) {
   const touchRef = useRef<Touch | null>(null);
   const [enlarged, setEnlarged] = useState<Song | null>(null);
 
+  const holdRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const backdropPressed = useRef(false);
+
+  useEffect(() => () => clearTimeout(holdRef.current), []);
 
   // While a card is enlarged, a key only closes it.
   useEffect(() => {
@@ -60,6 +65,13 @@ export function CassetteRow({ timeline, slot, label, onChoose }: Props) {
     if (event.button !== 0 || touchRef.current) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     touchRef.current = { startX: event.clientX, startY: event.clientY, sliding: false };
+    const { x, y } = pointIn(event);
+    const card = cardAt(x, y, layout, faceDownIndex);
+    if (card === null) return;
+    holdRef.current = setTimeout(() => {
+      touchRef.current = null;
+      setEnlarged(timeline[card]!);
+    }, HOLD_MS);
   };
 
   const move = (event: PointerEvent) => {
@@ -68,18 +80,20 @@ export function CassetteRow({ timeline, slot, label, onChoose }: Props) {
     if (!touch.sliding) {
       if (Math.hypot(event.clientX - touch.startX, event.clientY - touch.startY) < SLIDE_PX) return;
       touch.sliding = true;
+      clearTimeout(holdRef.current);
     }
     choose(event);
   };
 
-  const up = (event: PointerEvent) => {
-    const touch = touchRef.current;
+  const release = () => {
+    clearTimeout(holdRef.current);
     touchRef.current = null;
-    if (!touch) return;
-    const { x, y } = pointIn(event);
-    const card = touch.sliding ? null : cardAt(x, y, layout, faceDownIndex);
-    if (card === null) choose(event);
-    else setEnlarged(timeline[card]!);
+  };
+
+  const up = (event: PointerEvent) => {
+    if (!touchRef.current) return;
+    release();
+    choose(event);
   };
 
   return (
@@ -96,9 +110,7 @@ export function CassetteRow({ timeline, slot, label, onChoose }: Props) {
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
-      onPointerCancel={() => {
-        touchRef.current = null;
-      }}
+      onPointerCancel={release}
       onContextMenu={(event) => event.preventDefault()}
     >
       {enlarged && (
@@ -109,7 +121,7 @@ export function CassetteRow({ timeline, slot, label, onChoose }: Props) {
             backdropPressed.current = true;
           }}
           onClick={() => {
-            // The tap that opened the card can also send a click here, and it must not close it.
+            // The touch that opened the card can also send a click here, and it must not close it.
             if (backdropPressed.current) setEnlarged(null);
             backdropPressed.current = false;
           }}

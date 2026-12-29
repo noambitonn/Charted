@@ -21,12 +21,21 @@ export function fullScreenWay({ userAgent, touch, full, allowed }: Device): Full
   return touch && allowed ? 'button' : null;
 }
 
+/** On an iPhone, says whether the game was opened from the Home Screen. Other browsers do not have it. */
+interface AppleNavigator extends Navigator {
+  readonly standalone?: boolean;
+}
+
 function thisDevice(): Device {
   const matches = (query: string) => window.matchMedia(query).matches;
   return {
     userAgent: navigator.userAgent,
     touch: matches('(pointer: coarse)'),
-    full: matches('(display-mode: standalone)') || matches('(display-mode: fullscreen)') || document.fullscreenElement != null,
+    full:
+      (navigator as AppleNavigator).standalone === true ||
+      matches('(display-mode: standalone)') ||
+      matches('(display-mode: fullscreen)') ||
+      document.fullscreenElement != null,
     allowed: document.fullscreenEnabled === true,
   };
 }
