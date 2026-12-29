@@ -1,25 +1,23 @@
-import { Boombox, DiscoBall, LooseTape, Microphone } from './OpeningArt';
+import { Notes, Sign, Walkman } from './OpeningArt';
 import { Stage } from './Stage';
 import { texts, type Language } from './text';
 
-const STARS = [
-  { left: '46.6%', top: '31%', size: '2.6%' },
-  { left: '90.2%', top: '30.5%', size: '1.9%' },
-  { left: '48.4%', top: '64.5%', size: '1.7%' },
-  { left: '88.7%', top: '64.5%', size: '2.4%' },
-  { left: '63.6%', top: '5%', size: '2%' },
-  { left: '74%', top: '4%', size: '1.7%' },
-];
-
-const DOTS = [
-  { left: '55.3%', top: '80%', size: '0.6%' },
-  { left: '74.3%', top: '64.8%', size: '0.95%' },
-  { left: '91.7%', top: '64%', size: '0.7%' },
-  { left: '50%', top: '32.8%', size: '0.6%' },
-  { left: '44.8%', top: '23.3%', size: '0.5%' },
-  { left: '42.8%', top: '37.7%', size: '0.95%' },
-  { left: '94.2%', top: '53.3%', size: '0.95%' },
-  { left: '67.4%', top: '84.6%', size: '0.7%' },
+/** Small lights that go on and off around the sign, in percent of the poster. */
+const LIGHTS = [
+  { left: 55.3, top: 80.3, size: 0.59, delay: 1.1 },
+  { left: 77.6, top: 64.6, size: 0.47, delay: 1.8 },
+  { left: 91.7, top: 64.1, size: 0.71, delay: 1.7 },
+  { left: 52.6, top: 96.7, size: 0.95, delay: 1.6 },
+  { left: 74.3, top: 64.9, size: 0.95, delay: 1.9 },
+  { left: 50.1, top: 32.8, size: 0.59, delay: 2.6 },
+  { left: 72.6, top: 53.6, size: 0.47, delay: 2 },
+  { left: 44.8, top: 23.3, size: 0.47, delay: 0.9 },
+  { left: 42.8, top: 37.7, size: 0.95, delay: 1.8 },
+  { left: 94.2, top: 53.3, size: 0.95, delay: 1.2 },
+  { left: 89.6, top: 78.2, size: 0.95, delay: 2.9 },
+  { left: 49.1, top: 50.5, size: 0.47, delay: 0.1 },
+  { left: 71, top: 31, size: 0.71, delay: 2.9 },
+  { left: 67.4, top: 84.6, size: 0.71, delay: 1.3 },
 ];
 
 interface Props {
@@ -33,18 +31,16 @@ export function OpeningScreen({ language = 'he', onStart, onHowToPlay }: Props) 
   return (
     <Stage language={language} className="opening" bare>
       <div className="poster" dir="ltr">
-        <Boombox />
-        <LooseTape />
-        <DiscoBall />
-        <Microphone />
-        {[...STARS, ...DOTS].map(({ left, top, size }, i) => (
+        {LIGHTS.map(({ left, top, size, delay }, i) => (
           <span
             key={i}
-            className={i < STARS.length ? 'twinkle' : 'twinkle dot'}
-            style={{ left, top, width: size, animationDelay: `${i * -0.7}s` }}
+            className="light"
+            style={{ left: `${left}%`, top: `${top}%`, width: `${size}%`, animationDelay: `${delay}s` }}
           />
         ))}
-        <h1>CHARTED</h1>
+        <Walkman />
+        <Notes />
+        <Sign />
         <div className="buttons" dir={language === 'he' ? 'rtl' : 'ltr'}>
           <button type="button" className="main" onClick={onStart}>
             {text.startGame}

@@ -1,89 +1,90 @@
-import boombox from '../images/boombox.png';
-import microphone from '../images/microphone.png';
-import speakerLeft from '../images/speaker-left.png';
-import speakerRight from '../images/speaker-right.png';
-import tape from '../images/tape.png';
+import handWalkman from '../images/hand-walkman.webp';
+import logoMarquee from '../images/logo-marquee.webp';
+import { bulbDelay, BULBS, SIGN } from './signLayout';
 
-const TILES = ['#cfc9bd', '#958f88', '#e6dfd0', '#b3ada4', '#d9a441', '#7b766f', '#fbf6ea'];
+/** The middle of the two reels, in the picture of the hand (740 wide and 1150 high). */
+const REELS = [
+  { x: 219, y: 330 },
+  { x: 357, y: 257 },
+];
 
-const NOTES = [
-  { left: '44%', top: '64%', path: 'one' },
-  { left: '84%', top: '36%', path: 'two' },
-  { left: '50%', top: '58%', path: 'two' },
-  { left: '88%', top: '42%', path: 'one' },
-] as const;
-
-function Note({ kind }: { kind: 'one' | 'two' }) {
+/** A raised hand with a walkman. The reels of its cassette turn. */
+export function Walkman() {
   return (
-    <svg viewBox="0 0 30 32" aria-hidden="true">
-      <ellipse cx="7" cy="26" rx="6" ry="4.6" transform="rotate(-18 7 26)" />
-      {kind === 'one' ? (
-        <path d="M10 26V3h3q9 3 8 11-3-5-8-5V26Z" />
-      ) : (
-        <>
-          <ellipse cx="23" cy="21" rx="6" ry="4.6" transform="rotate(-18 23 21)" />
-          <path d="M10 26V6L29 1V21H26V9L13 12V26Z" />
-        </>
-      )}
-    </svg>
-  );
-}
-
-/** The boombox, with speakers that move to a beat and notes that rise from it. */
-export function Boombox() {
-  return (
-    <div className="boombox" aria-hidden="true">
-      <img src={boombox} alt="" />
-      <img className="speaker left" src={speakerLeft} alt="" />
-      <img className="speaker right" src={speakerRight} alt="" />
-      {NOTES.map(({ left, top, path }, i) => (
-        <span key={i} className="note" style={{ left, top, animationDelay: `${i * 0.9}s` }}>
-          <Note kind={path} />
-        </span>
-      ))}
+    <div className="walkman" aria-hidden="true">
+      <img src={handWalkman} alt="" />
+      <svg viewBox="0 0 740 1150">
+        {REELS.map(({ x, y }) => (
+          <g key={x} transform={`translate(${x} ${y})`}>
+            <g className="reel">
+              <circle r="18" fill="#3d3637" />
+              {[0, 60, 120, 180, 240, 300].map((turn) => (
+                <rect key={turn} x="-2.4" y="-16.6" width="4.8" height="7" fill="#c9c0b8" transform={`rotate(${turn})`} />
+              ))}
+              <circle r="6" fill="#c9c0b8" />
+              <circle r="2.7" fill="#3d3637" />
+            </g>
+          </g>
+        ))}
+      </svg>
     </div>
   );
 }
 
-export function LooseTape() {
-  return <img className="loose-tape" src={tape} alt="" />;
+/** Notes that rise from the headphones, one after the other. Places and sizes are in percent of the poster. */
+const NOTES = [
+  { left: 31, top: 81.5, size: 2.6, kind: 'one', way: 'left', color: '#7b1b1c' },
+  { left: 32.2, top: 77, size: 3.2, kind: 'two', way: 'up', color: '#496c89' },
+  { left: 30.2, top: 84.6, size: 3.8, kind: 'two', way: 'right', color: '#496c89' },
+  { left: 31.7, top: 80, size: 2.6, kind: 'one', way: 'left', color: '#7b1b1c' },
+  { left: 29.6, top: 82.5, size: 3.2, kind: 'one', way: 'up', color: '#496c89' },
+  { left: 32.7, top: 76, size: 3.8, kind: 'two', way: 'right', color: '#7b1b1c' },
+] as const;
+
+export function Notes() {
+  return NOTES.map(({ left, top, size, kind, way, color }, i) => (
+    <span
+      key={i}
+      className="note"
+      style={{
+        left: `${left}%`,
+        top: `${top}%`,
+        width: `${size}%`,
+        fill: color,
+        animationName: `drift-${way}`,
+        animationDelay: `${i * 0.6}s`,
+      }}
+    >
+      <svg viewBox="0 0 30 32" aria-hidden="true">
+        <ellipse cx="7" cy="26" rx="6" ry="4.6" transform="rotate(-18 7 26)" />
+        {kind === 'one' ? (
+          <path d="M10 26V3h3q9 3 8 11-3-5-8-5V26Z" />
+        ) : (
+          <>
+            <ellipse cx="23" cy="21" rx="6" ry="4.6" transform="rotate(-18 23 21)" />
+            <path d="M10 26V6L29 1V21H26V9L13 12V26Z" />
+          </>
+        )}
+      </svg>
+    </span>
+  ));
 }
 
-export function Microphone() {
-  return <img className="microphone" src={microphone} alt="" />;
-}
-
-export function DiscoBall() {
-  const rows = 9;
-  const tiles = [];
-  for (let row = 0; row < rows; row++) {
-    // Tiles get narrower towards the top, the bottom and the sides, so the ball looks round.
-    const top = 48 * Math.sin(((row / rows) * 2 - 1) * (Math.PI / 2));
-    const bottom = 48 * Math.sin((((row + 1) / rows) * 2 - 1) * (Math.PI / 2));
-    for (let column = 0; column < 12; column++) {
-      const left = 48 * Math.sin(((column / 12) * 2 - 1) * (Math.PI / 2));
-      const right = 48 * Math.sin((((column + 1) / 12) * 2 - 1) * (Math.PI / 2));
-      tiles.push(
-        <rect
-          key={`${row}-${column}`}
-          x={left}
-          y={top}
-          width={Math.max(0.5, right - left - 0.9)}
-          height={Math.max(0.5, bottom - top - 0.9)}
-          fill={TILES[(row * 5 + column * 3 + ((row * column) % 4)) % TILES.length]}
-        />,
-      );
-    }
-  }
+/** The name of the game as a sign with bulbs that light up in waves. */
+export function Sign() {
   return (
-    <svg className="disco" viewBox="-52 -62 104 114" aria-hidden="true">
-      <clipPath id="ball">
-        <circle r="46.5" />
-      </clipPath>
-      <path d="M0-62V-46" stroke="#57504a" strokeWidth="1.5" />
-      <circle r="49" fill="#7b1b1c" />
-      <g clipPath="url(#ball)">{tiles}</g>
-      <path d="M-33-16Q-25-32-9-37" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity="0.6" />
-    </svg>
+    <h1 className="sign">
+      <img src={logoMarquee} alt="CHARTED" />
+      <svg viewBox={`0 0 ${SIGN.width} ${SIGN.height}`} aria-hidden="true">
+        <radialGradient id="bulb-light">
+          <stop offset="0" stopColor="#fffbe6" />
+          <stop offset="0.45" stopColor="#ffe27a" stopOpacity="0.95" />
+          <stop offset="1" stopColor="#ffd24a" stopOpacity="0" />
+        </radialGradient>
+        {BULBS.map(([x, y], i) => (
+          <circle key={i} className="bulb" cx={x} cy={y} r="13" style={{ animationDelay: `${bulbDelay(i)}s` }} />
+        ))}
+      </svg>
+    </h1>
   );
 }
