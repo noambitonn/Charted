@@ -41,18 +41,24 @@ export class Player {
     };
   }
 
-  /** Fetches a song and plays it. Call it directly from a tap. */
+  /**
+   * Phones allow sound only from a tap. Playing silence during the tap lets
+   * this element play a song a few seconds later.
+   */
+  unlock(): void {
+    this.audio.pause();
+    this.audio.src = SILENCE;
+    this.audio.play().catch(() => {});
+  }
+
+  /** Fetches a song and plays it. Call it from a tap, or after `unlock` was called from one. */
   async start(trackId: number): Promise<StartResult> {
     const turn = ++this.turn;
     this.trackId = trackId;
     this.loadedAt = null;
     this.onStatus('loading');
 
-    // Phones allow sound only from a tap. Playing silence during the tap lets
-    // this element play the song when its link arrives a moment later.
-    this.audio.pause();
-    this.audio.src = SILENCE;
-    this.audio.play().catch(() => {});
+    this.unlock();
 
     let link: string | null;
     try {
@@ -78,6 +84,13 @@ export class Player {
     return this.play(this.turn);
   }
 
+  /** Stops the sound. The same song can be played again from the beginning. */
+  pause(): void {
+    this.audio.pause();
+    this.onStatus('stopped');
+  }
+
+  /** Ends the song. */
   stop(): void {
     this.turn++;
     this.trackId = null;

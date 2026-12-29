@@ -6,19 +6,27 @@ export const MAX_TARGET = 15;
 export const DEFAULT_TARGET = 10;
 export const MIN_SONGS_PER_PLAYER = 15;
 
-/** Returns a message for the host, or null when the names are valid. */
-export function validateNames(names: readonly string[]): string | null {
-  if (names.length < MIN_PLAYERS || names.length > MAX_PLAYERS) {
-    return `Enter ${MIN_PLAYERS} to ${MAX_PLAYERS} players.`;
-  }
+export type NameProblem = 'count' | 'length' | 'duplicate';
+
+/** What is wrong with the names, or null when they are valid. */
+export function nameProblem(names: readonly string[]): NameProblem | null {
+  if (names.length < MIN_PLAYERS || names.length > MAX_PLAYERS) return 'count';
   const trimmed = names.map((name) => name.trim());
-  if (trimmed.some((name) => name.length === 0 || name.length > MAX_NAME_LENGTH)) {
-    return `Each name must have 1 to ${MAX_NAME_LENGTH} characters.`;
-  }
-  if (new Set(trimmed.map((name) => name.toLowerCase())).size !== trimmed.length) {
-    return 'Each player needs a different name.';
-  }
+  if (trimmed.some((name) => name.length === 0 || name.length > MAX_NAME_LENGTH)) return 'length';
+  if (new Set(trimmed.map((name) => name.toLowerCase())).size !== trimmed.length) return 'duplicate';
   return null;
+}
+
+const NAME_MESSAGES: Record<NameProblem, string> = {
+  count: `Enter ${MIN_PLAYERS} to ${MAX_PLAYERS} players.`,
+  length: `Each name must have 1 to ${MAX_NAME_LENGTH} characters.`,
+  duplicate: 'Each player needs a different name.',
+};
+
+/** Returns a message, or null when the names are valid. */
+export function validateNames(names: readonly string[]): string | null {
+  const problem = nameProblem(names);
+  return problem && NAME_MESSAGES[problem];
 }
 
 export function isValidTarget(target: number): boolean {

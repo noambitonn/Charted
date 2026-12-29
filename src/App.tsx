@@ -1,11 +1,14 @@
 import { useRef, useState } from 'react';
 import songs from '../data/songs.json';
 import { fetchPreview, Player, type SoundStatus, type StartResult } from './audio/player';
-import { createGame, nextTurn, placeSong, skipSong } from './game/game';
+import { chooseSlot, createGame, lockCard, markSongStarted, nextTurn, skipSong } from './game/game';
 import { DEFAULT_TARGET } from './game/setup';
-import type { FinishedState, GameState, PlacingState } from './game/types';
+import type { FinishedState, GameState, PlacingState, RevealState } from './game/types';
+import { HowToPlay } from './ui/HowToPlay';
+import { OpeningScreen } from './ui/OpeningScreen';
 import { RevealScreen } from './ui/RevealScreen';
 import { SetupScreen } from './ui/SetupScreen';
+import { TableScreen } from './ui/TableScreen';
 import { TurnScreen, turnView } from './ui/TurnScreen';
 import { WinnerScreen } from './ui/WinnerScreen';
 
@@ -14,71 +17,110 @@ interface Settings {
   target: number;
 }
 
+/** The table is shown before every turn. `from` is the player who just played, or null at the start of a game. */
+interface TurnChange {
+  from: number | null;
+}
+
 export function App() {
   const [settings, setSettings] = useState<Settings>({ names: ['', ''], target: DEFAULT_TARGET });
   const [game, setGame] = useState<GameState | null>(null);
+  const [turnChange, setTurnChange] = useState<TurnChange | null>(null);
   const [sound, setSound] = useState<SoundStatus>('stopped');
-  /** Whether the current song was heard. A card can be placed only after that. */
-  const [heard, setHeard] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [opened, setOpened] = useState(false);
+  const [showRules, setShowRules] = useState(false);
 
   const playerRef = useRef<Player | null>(null);
   const player = () => (playerRef.current ??= new Player(new Audio(), fetchPreview, setSound));
 
-  /** Shows the next state. A new turn starts playing its song right away. */
-  const show = (state: PlacingState | FinishedState) => {
-    setGame(state);
-    setHeard(false);
-    if (state.phase === 'placing') void afterStart(state, player().start(state.song.deezerTrackId));
-    else player().stop();
-  };
-
-  const afterStart = async (state: PlacingState, starting: Promise<StartResult>) => {
+  const listen = async (state: PlacingState, starting: Promise<StartResult>) => {
     const result = await starting;
-    if (result === 'started') setHeard(true);
-    if (result === 'missing') show(skipSong(state));
+    if (result === 'started') setGame((current) => current && markSongStarted(current, state.song));
+    if (result === 'missing') {
+      const next: PlacingState | FinishedState = skipSong(state);
+      setGame(next);
+      if (next.phase === 'placing') startSong(next);
+      else player().stop();
+    }
   };
 
-  const start = (names: string[], target: number) => {
+  const startSong = (state: PlacingState) => void listen(state, player().start(state.song.deezerTrackId));
+
+  const startGame = (names: string[], target: number) => {
     setSettings({ names, target });
     try {
-      const state = createGame(names, target, songs, Math.random);
+      setGame(createGame(names, target, songs, Math.random));
+      setTurnChange({ from: null });
       setError(null);
-      show(state);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
   };
 
-  let screen;
+  const startTurn = (state: PlacingState) => {
+    setTurnChange(null);
+    startSong(state);
+  };
+
+  const leaveReveal = (state: RevealState) => {
+    const next = nextTurn(state);
+    player().stop();
+    if (next.phase === 'placing') {
+      // The song starts only after the table, so the sound is unlocked during this tap.
+      player().unlock();
+      setTurnChange({ from: state.currentPlayerIndex });
+    }
+    setGame(next);
+  };
+
   if (!game) {
-    screen = <SetupScreen initialNames={settings.names} initialTarget={settings.target} error={error} onStart={start} />;
-  } else if (game.phase === 'placing') {
-    screen = (
-      <TurnScreen
-        view={turnView(game)}
-        sound={sound}
-        canPlace={heard}
-        onPlay={() => void afterStart(game, player().replay())}
-        onPlace={(slot) => setGame(placeSong(game, slot))}
-      />
+    const openRules = () => setShowRules(true);
+    return (
+      <>
+        {opened ? (
+          <SetupScreen
+            initialNames={settings.names}
+            initialTarget={settings.target}
+            error={error}
+            onStart={startGame}
+            onHowToPlay={openRules}
+          />
+        ) : (
+          <OpeningScreen onStart={() => setOpened(true)} onHowToPlay={openRules} />
+        )}
+        {showRules && <HowToPlay onClose={() => setShowRules(false)} />}
+      </>
     );
-  } else if (game.phase === 'reveal') {
-    screen = <RevealScreen state={game} onNext={() => show(nextTurn(game))} />;
-  } else {
-    screen = (
+  }
+  if (game.phase === 'finished') {
+    return (
       <WinnerScreen
         state={game}
-        onPlayAgain={() => start(settings.names, settings.target)}
+        onPlayAgain={() => startGame(settings.names, settings.target)}
         onNewGame={() => setGame(null)}
       />
     );
   }
-
+  if (game.phase === 'reveal') return <RevealScreen state={game} onNext={() => leaveReveal(game)} />;
+  if (turnChange) {
+    return (
+      <TableScreen
+        players={game.players}
+        currentPlayerIndex={game.currentPlayerIndex}
+        lastPlayerIndex={turnChange.from}
+        onStart={() => startTurn(game)}
+      />
+    );
+  }
   return (
-    <main>
-      <h1>Charted</h1>
-      {screen}
-    </main>
+    <TurnScreen
+      view={turnView(game)}
+      sound={sound}
+      onPlay={() => void listen(game, player().replay())}
+      onStop={() => player().pause()}
+      onChoose={(slot) => setGame((current) => current && chooseSlot(current, slot))}
+      onLock={() => setGame((current) => current && lockCard(current))}
+    />
   );
 }

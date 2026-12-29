@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { isValidTarget, minimumSongs, validateNames } from '../src/game/setup';
+import { isValidTarget, minimumSongs, nameProblem, validateNames } from '../src/game/setup';
 
 const names = (count: number) => Array.from({ length: count }, (_, i) => `Player ${i + 1}`);
 
@@ -27,6 +27,13 @@ describe('validateNames', () => {
   ])('rejects "%s" and "%s" as duplicates', (a, b) => {
     expect(validateNames([a, b])).toMatch(/different/);
   });
+});
+
+test('nameProblem says what is wrong, so each language can explain it', () => {
+  expect(nameProblem(names(1))).toBe('count');
+  expect(nameProblem(['Dana', ' '])).toBe('length');
+  expect(nameProblem(['Dana', 'dana'])).toBe('duplicate');
+  expect(nameProblem(names(3))).toBeNull();
 });
 
 test('isValidTarget accepts whole numbers from 5 to 15', () => {

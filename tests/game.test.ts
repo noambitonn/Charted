@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { createGame, nextTurn, placeSong, skipSong } from '../src/game/game';
+import { chooseSlot, createGame, endsGame, lockCard, markSongStarted, nextTurn, placeSong, skipSong } from '../src/game/game';
 import type { GameState, PlacingState, Player, RevealState, Song } from '../src/game/types';
 import { seededRandom, song, songs } from './helpers';
 
@@ -17,6 +17,8 @@ function placing(overrides: Partial<PlacingState> = {}): PlacingState {
     currentPlayerIndex: 0,
     deck: songs(10),
     song: song(500, 1985),
+    slot: null,
+    songStarted: false,
     ...overrides,
   };
 }
@@ -30,10 +32,20 @@ describe('createGame', () => {
   test('gives each player one starting card and the first player a song', () => {
     const game = createGame([' Ann ', 'Ben', 'Cat'], 10, songs(45), seededRandom(1));
     expect(game.phase).toBe('placing');
-    expect(game.players.map((p) => p.name)).toEqual(trio);
+    expect(game.players.map((p) => p.name).sort()).toEqual(trio);
     expect(game.players.map((p) => p.timeline.length)).toEqual([1, 1, 1]);
     expect(game.currentPlayerIndex).toBe(0);
     expect(game.deck).toHaveLength(41);
+  });
+
+  test('picks the starting player at random and keeps the order of the names after that', () => {
+    const orders = new Set<string>();
+    for (let seed = 0; seed < 50; seed++) {
+      const game = createGame(trio, 10, songs(45), seededRandom(seed));
+      expect(game.currentPlayerIndex).toBe(0);
+      orders.add(game.players.map((p) => p.name).join());
+    }
+    expect([...orders].sort()).toEqual(['Ann,Ben,Cat', 'Ben,Cat,Ann', 'Cat,Ann,Ben']);
   });
 
   test('rejects invalid names, an invalid target and too few songs', () => {
@@ -71,6 +83,61 @@ describe('placeSong', () => {
   });
 });
 
+describe('choosing a slot and locking', () => {
+  const heard = placing({ songStarted: true });
+
+  test('the card can move between slots as often as the player wants before the lock', () => {
+    let state: GameState = heard;
+    for (const slot of [0, 1, 0, 1]) {
+      state = chooseSlot(state, slot);
+      expect(expectPhase(state, 'placing').slot).toBe(slot);
+    }
+    const locked = expectPhase(lockCard(state), 'reveal');
+    expect(locked.correct).toBe(true);
+    expect(locked.players[0]!.timeline.map((c) => c.year)).toEqual([1980, 1985]);
+  });
+
+  test('only the last chosen slot counts', () => {
+    expect(expectPhase(lockCard(chooseSlot(chooseSlot(heard, 1), 0)), 'reveal').correct).toBe(false);
+  });
+
+  test('after the lock the card cannot move and cannot be locked again', () => {
+    const locked = lockCard(chooseSlot(heard, 0));
+    expect(chooseSlot(locked, 1)).toBe(locked);
+    expect(lockCard(locked)).toBe(locked);
+  });
+
+  test('lock is refused without a slot', () => {
+    expect(lockCard(heard)).toBe(heard);
+  });
+
+  test('lock is refused before the song has started', () => {
+    const chosen = chooseSlot(placing(), 1);
+    expect(lockCard(chosen)).toBe(chosen);
+    const started = markSongStarted(chosen, expectPhase(chosen, 'placing').song);
+    expect(lockCard(started).phase).toBe('reveal');
+  });
+
+  test('a song that was replaced does not count as heard', () => {
+    const state = placing();
+    expect(markSongStarted(state, song(999, 1999))).toBe(state);
+  });
+
+  test('a slot outside the timeline is ignored', () => {
+    expect(chooseSlot(heard, 2)).toBe(heard);
+    expect(chooseSlot(heard, -1)).toBe(heard);
+  });
+
+  test('every new turn and every skipped song starts without a slot and unheard', () => {
+    const next = expectPhase(nextTurn(expectPhase(lockCard(chooseSlot(heard, 1)), 'reveal')), 'placing');
+    const skipped = expectPhase(skipSong({ ...heard, slot: 1 }), 'placing');
+    for (const state of [next, skipped]) {
+      expect(state.slot).toBeNull();
+      expect(state.songStarted).toBe(false);
+    }
+  });
+});
+
 describe('nextTurn', () => {
   test('passes to each player in order and back to the first', () => {
     let state: GameState = createGame(trio, 15, songs(45), seededRandom(1));
@@ -105,6 +172,17 @@ describe('nextTurn', () => {
     const end = expectPhase(nextTurn(placeSong(placing({ deck: [], players }), 1)), 'finished');
     expect(end.winners.map((p) => p.name)).toEqual(['Ann', 'Ben']);
   });
+});
+
+test('endsGame says exactly when the next step is the winner screen', () => {
+  const four = [player('Ann', 1950, 1960, 1970, 1980), player('Ben', 1990)];
+  for (const start of [placing(), placing({ players: four }), placing({ deck: [] })]) {
+    for (const slot of [0, 1]) {
+      const state = placeSong(start, slot);
+      expect(endsGame(state)).toBe(nextTurn(state).phase === 'finished');
+    }
+  }
+  expect(endsGame(placeSong(placing({ players: four }), 4))).toBe(true);
 });
 
 describe('skipSong', () => {

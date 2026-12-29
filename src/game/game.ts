@@ -3,6 +3,7 @@ import { insertCard, isPlacementCorrect } from './placement';
 import { isValidTarget, MAX_TARGET, MIN_TARGET, minimumSongs, validateNames } from './setup';
 import type {
   FinishedState,
+  GameState,
   PlacingState,
   Player,
   Random,
@@ -34,22 +35,55 @@ export function createGame(
   const [song, ...deck] = shuffled.slice(names.length);
   if (!song) throw new Error('There are not enough songs for this many players.');
 
+  const starter = Math.floor(random() * names.length);
+  const turnOrder = [...names.slice(starter), ...names.slice(0, starter)];
+
   return {
     phase: 'placing',
-    players: startingCards.map((card, i) => ({ name: names[i]!.trim(), timeline: [card] })),
+    players: startingCards.map((card, i) => ({ name: turnOrder[i]!.trim(), timeline: [card] })),
     target,
     currentPlayerIndex: 0,
     deck,
     song,
+    slot: null,
+    songStarted: false,
   };
 }
 
+/** Moves the face-down card. It can move freely until it is locked, and not after that. */
+export function chooseSlot(state: GameState, slot: number): GameState {
+  if (state.phase !== 'placing') return state;
+  const { length } = state.players[state.currentPlayerIndex]!.timeline;
+  if (!Number.isInteger(slot) || slot < 0 || slot > length) return state;
+  return { ...state, slot };
+}
+
+/** Notes that a song was heard. Ignored when another song has replaced it. */
+export function markSongStarted(state: GameState, song: Song): GameState {
+  if (state.phase !== 'placing' || state.song !== song) return state;
+  return { ...state, songStarted: true };
+}
+
+export function canLock(state: PlacingState): boolean {
+  return state.songStarted && state.slot !== null;
+}
+
+/** Makes the chosen slot final and reveals the song. Does nothing while locking is not allowed. */
+export function lockCard(state: GameState): GameState {
+  if (state.phase !== 'placing' || !canLock(state)) return state;
+  return placeSong(state, state.slot!);
+}
+
 export function placeSong(state: PlacingState, slot: number): RevealState {
-  const { players, currentPlayerIndex, song } = state;
+  const { players, currentPlayerIndex, song, target, deck } = state;
   const correct = isPlacementCorrect(players[currentPlayerIndex]!.timeline, slot, song.year);
   return {
-    ...state,
     phase: 'reveal',
+    target,
+    currentPlayerIndex,
+    deck,
+    song,
+    slot,
     correct,
     players: correct
       ? players.map((player, i) =>
@@ -59,6 +93,11 @@ export function placeSong(state: PlacingState, slot: number): RevealState {
         )
       : players,
   };
+}
+
+/** Whether the winner screen comes after this reveal, and not another turn. */
+export function endsGame({ players, target, deck }: RevealState): boolean {
+  return deck.length === 0 || players.some((player) => player.timeline.length >= target);
 }
 
 export function nextTurn(state: RevealState): PlacingState | FinishedState {
@@ -84,7 +123,16 @@ function startTurn(
     const most = Math.max(...players.map((player) => player.timeline.length));
     return finish(players, target, players.filter((player) => player.timeline.length === most));
   }
-  return { phase: 'placing', players, target, currentPlayerIndex, deck: rest, song };
+  return {
+    phase: 'placing',
+    players,
+    target,
+    currentPlayerIndex,
+    deck: rest,
+    song,
+    slot: null,
+    songStarted: false,
+  };
 }
 
 function finish(

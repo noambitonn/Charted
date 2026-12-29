@@ -98,3 +98,21 @@ test('the end of the song is reported, but the end of the silence before it is n
   audio.onended!.call({} as GlobalEventHandlers, {} as Event);
   expect(statuses.at(-1)).toBe('stopped');
 });
+
+test('a paused song can be played again from the beginning', async () => {
+  const { player, audio, statuses, played } = setup();
+  await player.start(1);
+  audio.currentTime = 12;
+  player.pause();
+  expect(statuses.at(-1)).toBe('stopped');
+  expect(await player.replay()).toBe('started');
+  expect(audio.currentTime).toBe(0);
+  expect(played).toEqual([link(1), link(1)]);
+});
+
+test('unlocking the sound in a tap plays no song and changes no status', () => {
+  const { player, played, statuses } = setup();
+  player.unlock();
+  expect(played).toEqual([]);
+  expect(statuses).toEqual([]);
+});
