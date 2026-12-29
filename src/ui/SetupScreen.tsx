@@ -54,6 +54,8 @@ export function SetupScreen({
                 autoComplete="off"
                 placeholder={text.nameOf(i + 1)}
                 aria-label={text.nameOf(i + 1)}
+                // An iPhone can leave the page shifted after its keyboard closes.
+                onBlur={() => window.scrollTo(0, 0)}
                 onChange={(event) => setNames(names.map((other, j) => (j === i ? event.target.value : other)))}
               />
               {names.length > MIN_PLAYERS && (
