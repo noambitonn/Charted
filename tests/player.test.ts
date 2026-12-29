@@ -1,5 +1,10 @@
-import { expect, test } from 'vitest';
-import { Player, type AudioElement, type FetchPreview, type SoundStatus } from '../src/audio/player';
+import { afterEach, expect, test, vi } from 'vitest';
+import { fetchPreview, LOAD_TIMEOUT_MS, Player, type AudioElement, type FetchPreview, type SoundStatus } from '../src/audio/player';
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 const link = (trackId: number) => `https://example.com/${trackId}.mp3`;
 
@@ -115,4 +120,27 @@ test('unlocking the sound in a tap plays no song and changes no status', () => {
   player.unlock();
   expect(played).toEqual([]);
   expect(statuses).toEqual([]);
+});
+
+test('a song that hangs while it loads can be tried again', async () => {
+  vi.useFakeTimers();
+  const { player, audio, statuses } = setup();
+  const play = audio.play;
+  audio.play = () => (audio.src.startsWith('data:') ? Promise.resolve() : new Promise(() => {}));
+  const starting = player.start(1);
+  await vi.advanceTimersByTimeAsync(LOAD_TIMEOUT_MS);
+  expect(await starting).toBe('failed');
+  expect(statuses.at(-1)).toBe('failed');
+  audio.play = play;
+  expect(await player.replay()).toBe('started');
+});
+
+test('the request for a link has a time limit', async () => {
+  let signal: AbortSignal | null | undefined;
+  vi.stubGlobal('fetch', async (_url: string, init?: RequestInit) => {
+    signal = init?.signal;
+    return new Response(JSON.stringify({ preview: link(1) }));
+  });
+  expect(await fetchPreview(1)).toBe(link(1));
+  expect(signal).toBeInstanceOf(AbortSignal);
 });

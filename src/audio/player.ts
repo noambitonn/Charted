@@ -15,11 +15,14 @@ export type FetchPreview = (trackId: number) => Promise<string | null>;
 /** Deezer links stop working after about 15 minutes. */
 const LINK_LIFETIME_MS = 10 * 60 * 1000;
 
+/** A weak connection can hang without an error. After this long the player can try again. */
+export const LOAD_TIMEOUT_MS = 10 * 1000;
+
 /** A moment of silence. */
 const SILENCE = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';
 
 export async function fetchPreview(trackId: number): Promise<string | null> {
-  const response = await fetch(`/api/preview/${trackId}`);
+  const response = await fetch(`/api/preview/${trackId}`, { signal: AbortSignal.timeout(LOAD_TIMEOUT_MS) });
   if (!response.ok) throw new Error('The preview endpoint did not answer.');
   return ((await response.json()) as { preview: string | null }).preview;
 }
@@ -100,17 +103,24 @@ export class Player {
   }
 
   private async play(turn: number): Promise<StartResult> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const tooLong = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('The song took too long to load.')), LOAD_TIMEOUT_MS);
+    });
     try {
-      await this.audio.play();
+      await Promise.race([this.audio.play(), tooLong]);
     } catch (error) {
       if (turn !== this.turn) return 'replaced';
       if (error instanceof Error && error.name === 'NotAllowedError') {
         this.onStatus('blocked');
         return 'blocked';
       }
+      this.audio.pause();
       this.loadedAt = null;
       this.onStatus('failed');
       return 'failed';
+    } finally {
+      clearTimeout(timer);
     }
     if (turn !== this.turn) return 'replaced';
     this.onStatus('playing');
