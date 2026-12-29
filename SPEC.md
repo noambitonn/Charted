@@ -1,6 +1,6 @@
 # Charted — Specification
 
-> Status: v0.3, turn 1 in progress. Built: the game rules, the turn 1 screens (setup, turn, reveal, winner), the real song list and the sound (the Deezer preview endpoint), covered by automated tests. Main parts still missing in turn 1: the song draw by decade, the screens in their final look (landscape, with the lock button), the two languages and the saved game, and the manual check on a real phone. Turns 2 and 3 are planned, not started.
+> Status: v0.3, turn 1 in progress. Built: the game rules, the song draw by decade, the turn 1 screens in their final look (landscape, with the Lock button), the real song list and the sound (the Deezer preview endpoint), covered by automated tests. Main parts still missing in turn 1: the two languages and the saved game, and the manual check on a real phone. Turns 2 and 3 are planned, not started.
 
 ## The "done" checks (agreed with the lecturer)
 Charted is done when all of these pass. The turn column says which spiral turn delivers each check.
@@ -76,9 +76,9 @@ The look was first tried in a separate sketch, which is not part of this reposit
 - Unit tests cover: placement check (start, middle, end, equal years), turn rotation, win detection, deck running out (including shared wins), no-repeat drawing, name validation. (These exist.)
 - A unit test for rule 11: a game with fewer than 15 songs per player is refused with the message, and one with exactly enough starts. (Exists.)
 - Unit tests for the lock, the saved game and the languages: a card can move between slots before the lock and not after it; Lock is refused before the song has started or without a slot; a saved game continues with the same state; every text exists in both languages. (New.)
-- Unit tests for the song draw: with a fixed random source each decade is chosen by its weight, the weight of an empty decade moves to the others, and no song repeats. (New.)
+- Unit tests for the song draw: with a fixed random source each decade is chosen by its weight, the weight of an empty decade moves to the others, and no song repeats. (Exists.)
 - Tests for the screens: the turn order list marks the right player, the winner screen follows the winning card, Enter and Space act only on single-action screens, the arrow keys move the slot, and nothing about tokens appears. (New.)
-- A test proves that the game logic never reads the year of the hidden song before the placement is made. (Exists.)
+- A test proves that once the songs are drawn at the start of the game, the game logic never reads the year of the hidden song before the placement is made. Only the draw by decade reads the years earlier. (Exists.)
 - A test of the preview endpoint: a known track returns `{ preview }`, an unknown track (Deezer answers HTTP 200 with an `error` object) is treated as "no preview", and a busy or unreachable Deezer is an error, so the song is not skipped. (Exists.)
 - `npm test` passes. A README explains how to run the app and the tests.
 - Manual check on a real phone: a full 2-player game to the target, a refresh in the middle of a turn, play in each language, and a timeline with at least 9 cards on which every year, title and artist can be read, recorded in `docs/verification-log.md`.
@@ -175,15 +175,15 @@ These rules are written down so that the layout leaves room for them. Nothing he
 ## Song pool size (why 15 songs per player)
 - Every game uses: one starting card per player, one song per placement (right or wrong), and one song per skip (no preview). No song is used twice (check 9).
 - If every placement were correct, the most songs a game can use is when the winner has 10 cards and everyone else has 9: for 4 players that is 10 + 9 + 9 + 9 = 37 songs. Wrong placements and skips add more.
-- A simulation (4,000 games per case, years drawn from the draft song list, each player guessing the year with a typical error of 10 years, 5% of songs skipped) gave these song counts:
+- A simulation (4,000 games per case, songs drawn from `data/songs.json` by decade as in rule 9, each player guessing the year with a typical error of 10 years, 5% of songs skipped) gave these song counts:
 
 | Players | Typical game | 9 games in 10 use at most | Rule 11 minimum |
 |---|---|---|---|
 | 2 | 28 | 35 | 30 |
 | 4 | 51 | 61 | 60 |
-| 6 | 73 | 85 | 90 |
-| 8 | 94 | 108 | 120 |
+| 6 | 74 | 86 | 90 |
+| 8 | 95 | 109 | 120 |
 
-- The simulation drew songs evenly from the list, before the draw by decade in rule 9. It has to be run again with that draw.
-- With weaker guessers (an error of 15 years) a 4-player game needs about 74 songs 9 times in 10. In those rare long games the deck runs out and rule 10 decides the winner.
+- Drawing songs evenly from the list, without the decades, gives almost the same counts (a difference of 1 song at most), so the minimum of 15 songs per player stays.
+- With weaker guessers (an error of 15 years) a 4-player game needs up to about 72 songs 9 times in 10. In those rare long games the deck runs out and rule 10 decides the winner.
 - **What this means for the list:** the full list must hold at least 120 playable songs (8 players). Songs without a Deezer preview do not count. For the mix in the email example ("80s and Hebrew songs") to be playable by 4 players, and a Hebrew-only mix by 4 players, the list needs about 60 Hebrew songs. The list has 773 songs, 302 of them in Hebrew, so both are covered, and a group can play several games before songs start to repeat often.

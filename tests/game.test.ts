@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { chooseSlot, createGame, endsGame, lockCard, markSongStarted, nextTurn, placeSong, skipSong } from '../src/game/game';
+import { canLock, chooseSlot, createGame, endsGame, lockCard, markSongStarted, nextTurn, placeSong, skipSong } from '../src/game/game';
 import type { GameState, PlacingState, Player, RevealState, Song } from '../src/game/types';
 import { seededRandom, song, songs } from './helpers';
 
@@ -214,8 +214,9 @@ test('no song repeats within a whole game, including skipped songs', () => {
   }
 });
 
-test('the year of the hidden song is never read before the placement is made', () => {
-  let placementMade = false;
+test('after the draw, the year of the hidden song is never read before the placement is made', () => {
+  // The draw by decade reads the years once, when the game is created.
+  let canReadYears = true;
   let reads = 0;
   const guarded = songs(45).map(
     (s): Song => ({
@@ -223,7 +224,7 @@ test('the year of the hidden song is never read before the placement is made', (
       title: s.title,
       artist: s.artist,
       get year() {
-        if (!placementMade) throw new Error('year read before placement');
+        if (!canReadYears) throw new Error('year read before placement');
         reads++;
         return s.year;
       },
@@ -231,16 +232,20 @@ test('the year of the hidden song is never read before the placement is made', (
   );
 
   const game = createGame(trio, 10, guarded, seededRandom(1));
+  canReadYears = false;
+  reads = 0;
+  const chosen = expectPhase(chooseSlot(markSongStarted(game, game.song), 0), 'placing');
+  expect(canLock(chosen)).toBe(true);
   const skipped = expectPhase(skipSong(game), 'placing');
 
   // The guard works: placing a song does read its year.
   expect(() => placeSong(skipped, 0)).toThrow('year read before placement');
 
-  placementMade = true;
+  canReadYears = true;
   const revealed: RevealState = placeSong(skipped, 0);
   expect(reads).toBeGreaterThan(0);
 
   // Moving on to the next hidden song does not read its year either.
-  placementMade = false;
+  canReadYears = false;
   expect(nextTurn(revealed).phase).toBe('placing');
 });

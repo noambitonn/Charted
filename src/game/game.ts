@@ -1,4 +1,4 @@
-import { shuffle } from './draw';
+import { drawOrder } from './draw';
 import { insertCard, isPlacementCorrect } from './placement';
 import { isValidTarget, MAX_TARGET, MIN_TARGET, minimumSongs, validateNames } from './setup';
 import type {
@@ -30,9 +30,9 @@ export function createGame(
     );
   }
 
-  const shuffled = shuffle(songs, random);
-  const startingCards = shuffled.slice(0, names.length);
-  const [song, ...deck] = shuffled.slice(names.length);
+  const drawn = drawOrder(songs, random);
+  const startingCards = drawn.slice(0, names.length);
+  const [song, ...deck] = drawn.slice(names.length);
   if (!song) throw new Error('There are not enough songs for this many players.');
 
   const starter = Math.floor(random() * names.length);
