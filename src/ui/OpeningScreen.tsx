@@ -27,9 +27,11 @@ interface Props {
   onStart: () => void;
   onHowToPlay: () => void;
   onSwitchLanguage: () => void;
+  /** Given only when the browser's bars can be hidden. */
+  onFullScreen?: () => void;
 }
 
-export function OpeningScreen({ language = 'he', onContinue, onStart, onHowToPlay, onSwitchLanguage }: Props) {
+export function OpeningScreen({ language = 'he', onContinue, onStart, onHowToPlay, onSwitchLanguage, onFullScreen }: Props) {
   const text = texts[language];
   const other = language === 'he' ? 'en' : 'he';
   return (
@@ -59,9 +61,14 @@ export function OpeningScreen({ language = 'he', onContinue, onStart, onHowToPla
           </button>
         </div>
       </div>
+      {onFullScreen && (
+        <button type="button" className="corner-button full-screen" onClick={onFullScreen}>
+          {text.fullScreen}
+        </button>
+      )}
       <button
         type="button"
-        className="language"
+        className="corner-button language"
         lang={other}
         aria-label={other === 'en' ? 'English' : 'עברית'}
         onClick={onSwitchLanguage}

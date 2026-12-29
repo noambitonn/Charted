@@ -13,6 +13,10 @@ interface Texts {
   readonly howToPlay: string;
   readonly rules: readonly string[];
   readonly gotIt: string;
+  readonly fullScreen: string;
+  /** Before and after the picture of the share button. */
+  readonly tapShare: readonly [before: string, after: string];
+  readonly homeScreenSteps: readonly string[];
   readonly whoPlays: string;
   readonly nameOf: (player: number) => string;
   readonly remove: (name: string) => string;
@@ -69,6 +73,12 @@ export const texts: Record<Language, Texts> = {
       'מי שמגיע ראשון למספר הקלטות שבחרתם מנצח.',
     ],
     gotIt: 'הבנו',
+    fullScreen: 'מסך מלא',
+    tapShare: ['לוחצים בדפדפן על כפתור השיתוף ', '. אם לא רואים אותו, הוא בתוך כפתור שלוש הנקודות.'],
+    homeScreenSteps: [
+      'בוחרים "הוספה למסך הבית". אולי צריך לגלול קצת למטה.',
+      'פותחים את המשחק מהאייקון החדש, והוא ממלא את כל המסך.',
+    ],
     whoPlays: 'מי משחק?',
     nameOf: (player) => `שם ${player}`,
     remove: (name) => `להוריד את ${name}`,
@@ -132,6 +142,12 @@ export const texts: Record<Language, Texts> = {
       'The first player to collect the number of cards you chose wins.',
     ],
     gotIt: 'Got it',
+    fullScreen: 'Full screen',
+    tapShare: ["Tap the browser's Share button ", ". If you don't see it, look under the three dots."],
+    homeScreenSteps: [
+      'Choose "Add to Home Screen". You may need to scroll down.',
+      'Open the game from its new icon, and it fills the whole screen.',
+    ],
     whoPlays: "Who's playing?",
     nameOf: (player) => `Player ${player}`,
     remove: (name) => `Remove ${name}`,

@@ -5,6 +5,8 @@ import { chooseSlot, createGame, lockCard, markSongStarted, nextTurn, skipSong }
 import { loadGame, saveGame, type SavedGame } from './game/savedGame';
 import { DEFAULT_TARGET } from './game/setup';
 import type { FinishedState, GameState, PlacingState, RevealState } from './game/types';
+import { fillScreen, useFullScreenWay } from './ui/fullScreen';
+import { HomeScreenGuide } from './ui/HomeScreenGuide';
 import { HowToPlay } from './ui/HowToPlay';
 import { OpeningScreen } from './ui/OpeningScreen';
 import { RevealScreen } from './ui/RevealScreen';
@@ -36,6 +38,8 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [opened, setOpened] = useState(false);
   const [showRules, setShowRules] = useState(false);
+  const fullScreen = useFullScreenWay();
+  const [showGuide, setShowGuide] = useState(false);
 
   useEffect(() => {
     if (game) saveGame(storage, { game, settings, turnChange });
@@ -114,9 +118,11 @@ export function App() {
             onStart={() => setOpened(true)}
             onHowToPlay={openRules}
             onSwitchLanguage={switchLanguage}
+            onFullScreen={fullScreen ? () => (fullScreen === 'button' ? fillScreen() : setShowGuide(true)) : undefined}
           />
         )}
         {showRules && <HowToPlay language={language} onClose={() => setShowRules(false)} />}
+        {showGuide && <HomeScreenGuide language={language} onClose={() => setShowGuide(false)} />}
       </>
     );
   }
