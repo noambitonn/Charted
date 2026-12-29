@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { endsGame } from '../game/game';
 import type { RevealState } from '../game/types';
+import { BrokenCassette } from './BrokenCassette';
 import { Cassette, FaceDownCassette } from './Cassette';
 import { Row, useRowLayout } from './Row';
 import { MainButton, ScoreStrip, Stage } from './Stage';
@@ -53,16 +54,14 @@ export function RevealScreen({ state, language = 'he', onNext }: Props) {
         special={{
           index: slot,
           className: result,
+          breaks: !correct,
           content: correct ? (
             <>
               <Cassette song={song} />
               <FaceDownCassette />
             </>
           ) : (
-            <>
-              <FaceDownCassette />
-              <FaceDownCassette />
-            </>
+            <BrokenCassette />
           ),
         }}
       />

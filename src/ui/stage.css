@@ -260,12 +260,26 @@
   pointer-events: none;
 }
 
-.row .tape polyline {
+.row .tape path {
   fill: none;
-  stroke: #d8c6a9;
-  stroke-width: 9;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+  stroke: #2e211b;
+  stroke-width: 7;
+}
+
+.row .tape .shine {
+  stroke: #8c6a55;
+  stroke-width: 1.4;
+  transform: translateY(-1.4px);
+}
+
+.row .tape .loose {
+  animation: come-off 0.2s 0.4s both;
+}
+
+@keyframes come-off {
+  to {
+    opacity: 0;
+  }
 }
 
 .row .place {
@@ -403,17 +417,34 @@
   animation: shake 0.4s;
 }
 
-.row .wrong .cassette {
-  box-shadow: none;
+.half,
+.strands {
   position: absolute;
   inset: 0;
-  clip-path: polygon(0 0, 50% 0, 46% 30%, 54% 60%, 48% 100%, 0 100%);
-  animation: fall-left 0.6s 0.4s ease-out both;
 }
 
-.row .wrong .cassette:last-child {
+.half.left {
+  clip-path: polygon(0 0, 50% 0, 46% 30%, 54% 60%, 48% 100%, 0 100%);
+}
+
+.half.right {
   clip-path: polygon(50% 0, 100% 0, 100% 100%, 48% 100%, 54% 60%, 46% 30%);
-  animation-name: fall-right;
+}
+
+.strands {
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #5a3b26;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.strands path:last-child {
+  stroke: #7a5236;
+  stroke-width: 1.5;
 }
 
 @keyframes shake {
@@ -423,18 +454,6 @@
   }
   50% {
     transform: rotate(4deg);
-  }
-}
-
-@keyframes fall-left {
-  to {
-    transform: translate(-14%, 16%) rotate(-14deg);
-  }
-}
-
-@keyframes fall-right {
-  to {
-    transform: translate(14%, 20%) rotate(14deg);
   }
 }
 
@@ -643,9 +662,47 @@
 }
 
 /* The winner */
+.disco-lights {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.disco-lights .spots {
+  opacity: 0.85;
+  animation: turn-around 40s linear infinite;
+}
+
+@keyframes turn-around {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.disco-lights .cone {
+  fill: #fff3c8;
+  opacity: 0.55;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+
+.disco-lights .cone:nth-of-type(2) {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+
 .sparkles {
   position: absolute;
-  inset: 4px;
+  inset: 4px 4px 4px 206px;
   overflow: hidden;
   pointer-events: none;
 }
@@ -681,8 +738,10 @@
 .stage .finished {
   flex-direction: row;
   align-items: center;
-  gap: 28px;
-  padding: 16px 28px;
+  gap: 20px;
+  padding: 16px 20px;
+  /* Room for the hand with the disco ball, always on the left. */
+  padding-left: 206px;
 }
 
 .finished .results,
@@ -1184,7 +1243,43 @@
   }
 }
 
+@container frame (max-width: 740px) {
+  .finished h2 {
+    font-size: 30px;
+  }
+
+  .finished h3 {
+    font-size: 18px;
+  }
+
+  .finished .results {
+    gap: 5px;
+  }
+
+  .finished .buttons button {
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+
+  .stage .finished {
+    gap: 12px;
+    padding-left: 182px;
+  }
+}
+
 @media (orientation: portrait) {
+  .stage .finished {
+    padding-left: 20px;
+  }
+
+  .disco-lights {
+    display: none;
+  }
+
+  .finished .sparkles {
+    left: 4px;
+  }
+
   .stage .at-table,
   .stage .finished,
   .stage .setup {

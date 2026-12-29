@@ -130,8 +130,8 @@ describe('TurnScreen', () => {
 
   test('shows the tape only in a zigzag', () => {
     const many = [player('Ann', 1961, 1972, 1983, 1994, 2005, 2016), player('Ben', 1990)];
-    expect(turnScreen('playing')).not.toContain('polyline');
-    expect(turnScreen('playing', { players: many })).toContain('polyline');
+    expect(turnScreen('playing')).not.toContain('class="tape"');
+    expect(turnScreen('playing', { players: many })).toContain('class="tape"');
   });
 
   test('shows nothing about tokens', () => {
@@ -201,6 +201,11 @@ describe('RevealScreen', () => {
     const html = revealScreen(reveal(wrong));
     expect(html).toContain('Wrong');
     expect(html).toContain('Released in 1987');
+  });
+
+  test('only a wrong placement breaks the cassette in two', () => {
+    expect(revealScreen(reveal(wrong)).match(/class="half (left|right)"/g)).toHaveLength(2);
+    expect(revealScreen(reveal())).not.toContain('class="half');
   });
 
   test('every card appears once in the row, and the new one has its own place', () => {
@@ -278,6 +283,13 @@ describe('WinnerScreen', () => {
     expect(html).toContain('The winner is <bdi>Ann</bdi>');
     expect(html.match(/cassette mini/g)).toHaveLength(2);
     expect(html).not.toContain('ran out');
+  });
+
+  test('shows the hand with the disco ball and two cones of light, hidden from screen readers', () => {
+    const html = winner({});
+    expect(html).toMatch(/class="disco-lights"[^>]*aria-hidden="true"/);
+    expect(html).toContain('hand-disco');
+    expect(html.match(/class="cone"/g)).toHaveLength(2);
   });
 
   test('names shared winners when the deck ran out on a tie', () => {

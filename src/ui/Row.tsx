@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import type { Song } from '../game/types';
 import { Cassette } from './Cassette';
-import { rowLayout, type RowLayout } from './rowLayout';
+import { rowLayout, tapePieces, type RowLayout } from './rowLayout';
 
 /** Lays out `count` cassettes in the measured size of the row. */
 export function useRowLayout(count: number) {
@@ -22,7 +22,13 @@ interface Props extends ComponentProps<'div'> {
   timeline: readonly Song[];
   layout: RowLayout;
   /** A place in the row that holds something other than an open card. */
-  special?: { readonly index: number; readonly className: string; readonly content: ReactNode };
+  special?: {
+    readonly index: number;
+    readonly className: string;
+    readonly content: ReactNode;
+    /** Whether it breaks, and the tape to its neighbours comes off. */
+    readonly breaks?: boolean;
+  };
   children?: ReactNode;
 }
 
@@ -34,15 +40,25 @@ export function Row({ timeline, layout, special, children, ...rest }: Props) {
     width: layout.width,
     height: layout.height,
   });
-  const tape = layout.boxes
-    .map((box) => `${box.x + layout.width / 2},${box.y + layout.height / 2}`)
-    .join(' ');
+  const pieces = tapePieces(layout);
+  const isLoose = (piece: number) =>
+    special?.breaks === true && (piece === special.index || piece === special.index - 1);
+  const pathOf = (loose: boolean) =>
+    pieces
+      .filter((_, i) => isLoose(i) === loose)
+      .map(({ from, to }) => `M${from.x} ${from.y}L${to.x} ${to.y}`)
+      .join('');
 
   return (
     <div className="row" dir="ltr" role="group" {...rest}>
       {layout.zigzag && (
         <svg className="tape" aria-hidden="true">
-          <polyline points={tape} />
+          {[false, true].map((loose) => (
+            <g key={String(loose)} className={loose ? 'loose' : undefined}>
+              <path d={pathOf(loose)} />
+              <path className="shine" d={pathOf(loose)} />
+            </g>
+          ))}
         </svg>
       )}
       {timeline.map((song, i) => (

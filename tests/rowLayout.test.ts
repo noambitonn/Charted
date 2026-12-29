@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { cardAt, middleSlot, rowLayout, slotAt } from '../src/ui/rowLayout';
+import { cardAt, middleSlot, REELS, rowLayout, slotAt, tapePieces } from '../src/ui/rowLayout';
 
 const WIDTH = 780;
 const HEIGHT = 250;
@@ -26,6 +26,19 @@ describe('rowLayout', () => {
         expect(b.x >= a.x + width || Math.abs(a.y - b.y) >= height).toBe(true);
       }
     });
+  });
+});
+
+test.each([2, 6, 7, 11])('the tape of %i cassettes goes from the right reel of each one to the left reel of the next', (count) => {
+  const layout = rowLayout(count, WIDTH, HEIGHT);
+  const { boxes, width, height } = layout;
+  const pieces = tapePieces(layout);
+  expect(pieces).toHaveLength(count - 1);
+  pieces.forEach(({ from, to }, i) => {
+    expect((from.x - boxes[i]!.x) / width).toBeCloseTo(REELS.right);
+    expect((from.y - boxes[i]!.y) / height).toBeCloseTo(REELS.y);
+    expect((to.x - boxes[i + 1]!.x) / width).toBeCloseTo(REELS.left);
+    expect((to.y - boxes[i + 1]!.y) / height).toBeCloseTo(REELS.y);
   });
 });
 

@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import type { FinishedState } from '../game/types';
 import { MiniCassette } from './Cassette';
+import { DiscoLights } from './DiscoLights';
 import { Stage } from './Stage';
 import { texts, type Language } from './text';
 
@@ -54,6 +55,7 @@ export function WinnerScreen({ state, language = 'he', onPlayAgain, onNewGame }:
 
   return (
     <Stage language={language} className="finished">
+      <DiscoLights />
       <Sparkles />
       <div className="results">
         <h2>

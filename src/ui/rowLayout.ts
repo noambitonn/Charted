@@ -55,6 +55,25 @@ export function rowLayout(count: number, areaWidth: number, areaHeight: number):
   return { zigzag, width, height, boxes };
 }
 
+/** The middle of the two reels, as parts of the width and height of a cassette. */
+export const REELS = { left: 51 / 150, right: 99 / 150, y: 62 / 100 } as const;
+
+export interface TapePiece {
+  readonly from: Box;
+  readonly to: Box;
+}
+
+/** The tape between the cassettes: from the right reel of each one to the left reel of the next one. */
+export function tapePieces({ boxes, width, height }: RowLayout): readonly TapePiece[] {
+  return boxes.slice(1).map((next, i) => {
+    const box = boxes[i]!;
+    return {
+      from: { x: box.x + width * REELS.right, y: box.y + height * REELS.y },
+      to: { x: next.x + width * REELS.left, y: next.y + height * REELS.y },
+    };
+  });
+}
+
 /**
  * The slot a touch points at: after every card whose middle is left of the touch.
  * `faceDownIndex` is the place of the face-down cassette in the row.
