@@ -42,10 +42,16 @@ export function chooseDecade(decades: readonly number[], random: Random): number
 /**
  * All the songs, in the order in which a game draws them.
  * Each time a decade is chosen first, and then a random unused song from it.
+ * The recent songs, given by their Deezer track IDs, wait until the other songs of their decade are used.
  */
-export function drawOrder(songs: readonly Song[], random: Random): Song[] {
+export function drawOrder(songs: readonly Song[], random: Random, recent: ReadonlySet<number> = new Set()): Song[] {
+  const shuffled = shuffle(songs, random);
+  const isRecent = (song: Song) => recent.has(song.deezerTrackId);
+  // Songs are taken from the end of each decade's list.
+  const recentFirst = [...shuffled.filter(isRecent), ...shuffled.filter((song) => !isRecent(song))];
+
   const unused = new Map<number, Song[]>();
-  for (const song of shuffle(songs, random)) {
+  for (const song of recentFirst) {
     const decade = decadeOf(song.year);
     unused.set(decade, [...(unused.get(decade) ?? []), song]);
   }

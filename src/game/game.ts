@@ -16,6 +16,7 @@ export function createGame(
   target: number,
   songs: readonly Song[],
   random: Random,
+  recent?: ReadonlySet<number>,
 ): PlacingState {
   const nameError = validateNames(names);
   if (nameError) throw new Error(nameError);
@@ -30,7 +31,7 @@ export function createGame(
     );
   }
 
-  const drawn = drawOrder(songs, random);
+  const drawn = drawOrder(songs, random, recent);
   const startingCards = drawn.slice(0, names.length);
   const [song, ...deck] = drawn.slice(names.length);
   if (!song) throw new Error('There are not enough songs for this many players.');

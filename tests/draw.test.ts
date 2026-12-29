@@ -57,6 +57,17 @@ describe('drawOrder', () => {
     expect(new Set(order)).toEqual(new Set(all));
   });
 
+  test('takes recent songs only after the other songs of their decade', () => {
+    const all = Array.from({ length: 40 }, (_, i) => song(i, i % 2 ? 1985 : 2005));
+    const recent = new Set(all.slice(0, 20).map((s) => s.deezerTrackId));
+    const order = drawOrder(all, seededRandom(1), recent);
+    expect(order).toHaveLength(40);
+    for (const year of [1985, 2005]) {
+      const held = order.filter((s) => s.year === year).map((s) => recent.has(s.deezerTrackId));
+      expect(held).toEqual([...Array(10).fill(false), ...Array(10).fill(true)]);
+    }
+  });
+
   test('follows the weights and not the number of songs in each decade', () => {
     // 10 songs from the 1960s and 200 from the 2010s.
     const uneven = Array.from({ length: 210 }, (_, i) => song(i, i < 10 ? 1965 : 2015));

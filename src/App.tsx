@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import songs from '../data/songs.json';
 import { fetchPreview, Player, type SoundStatus, type StartResult } from './audio/player';
 import { chooseSlot, createGame, lockCard, markSongStarted, nextTurn, skipSong } from './game/game';
+import { recentSongs, rememberNewGame, rememberSongs } from './game/recentSongs';
 import { loadGame, saveGame, type SavedGame } from './game/savedGame';
 import { DEFAULT_TARGET } from './game/setup';
 import type { FinishedState, GameState, PlacingState, RevealState } from './game/types';
@@ -45,6 +46,10 @@ export function App() {
     if (game) saveGame(storage, { game, settings, turnChange });
   }, [game, settings, turnChange]);
 
+  useEffect(() => {
+    if (game) rememberSongs(storage, game, songs);
+  }, [game]);
+
   const playerRef = useRef<Player | null>(null);
   const player = () => (playerRef.current ??= new Player(new Audio(), fetchPreview, setSound));
 
@@ -64,7 +69,8 @@ export function App() {
   const startGame = (names: string[], target: number) => {
     setSettings({ names, target });
     try {
-      setGame(createGame(names, target, songs, Math.random));
+      setGame(createGame(names, target, songs, Math.random, recentSongs(storage)));
+      rememberNewGame(storage);
       setTurnChange({ from: null });
       setSaved(null);
       setError(null);
