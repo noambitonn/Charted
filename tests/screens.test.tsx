@@ -8,6 +8,7 @@ import { RevealScreen } from '../src/ui/RevealScreen';
 import { SetupScreen } from '../src/ui/SetupScreen';
 import { TableScreen, type Step } from '../src/ui/TableScreen';
 import { texts, type Language } from '../src/ui/text';
+import { OpeningScreen } from '../src/ui/OpeningScreen';
 import { keyAction, TurnScreen, turnView } from '../src/ui/TurnScreen';
 import { WinnerScreen } from '../src/ui/WinnerScreen';
 import { song, songs } from './helpers';
@@ -312,4 +313,21 @@ test('no screen shows anything about tokens', () => {
     ...(['he', 'en'] as const).map((language) => Object.values(texts[language]).join()),
   ].join();
   expect(html).not.toMatch(/token|טוקן/i);
+});
+
+describe('OpeningScreen', () => {
+  const opening = (onContinue?: () => void) =>
+    renderToStaticMarkup(<OpeningScreen language="en" onContinue={onContinue} onStart={noop} onHowToPlay={noop} />);
+
+  test('offers to start a game and to read the rules', () => {
+    expect(opening()).toContain('Start a game');
+    expect(opening()).toContain('How to play');
+    expect(opening()).not.toContain('Continue');
+  });
+
+  test('offers to continue a saved game or start a new one', () => {
+    expect(opening(noop)).toContain('Continue');
+    expect(opening(noop)).toContain('New game');
+    expect(opening(noop)).not.toContain('Start a game');
+  });
 });

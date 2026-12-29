@@ -22,11 +22,13 @@ const LIGHTS = [
 
 interface Props {
   language?: Language;
+  /** Given only when there is a saved game. */
+  onContinue?: () => void;
   onStart: () => void;
   onHowToPlay: () => void;
 }
 
-export function OpeningScreen({ language = 'he', onStart, onHowToPlay }: Props) {
+export function OpeningScreen({ language = 'he', onContinue, onStart, onHowToPlay }: Props) {
   const text = texts[language];
   return (
     <Stage language={language} className="opening" bare>
@@ -42,11 +44,11 @@ export function OpeningScreen({ language = 'he', onStart, onHowToPlay }: Props) 
         <Notes />
         <Sign />
         <div className="buttons" dir={language === 'he' ? 'rtl' : 'ltr'}>
-          <button type="button" className="main" onClick={onStart}>
-            {text.startGame}
+          <button type="button" className="main" onClick={onContinue ?? onStart}>
+            {onContinue ? text.continueGame : text.startGame}
           </button>
-          <button type="button" className="quiet" onClick={onHowToPlay}>
-            {text.howToPlay}
+          <button type="button" className="quiet" onClick={onContinue ? onStart : onHowToPlay}>
+            {onContinue ? text.newGame : text.howToPlay}
           </button>
         </div>
       </div>

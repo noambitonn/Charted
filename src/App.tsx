@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import songs from '../data/songs.json';
 import { fetchPreview, Player, type SoundStatus, type StartResult } from './audio/player';
 import { chooseSlot, createGame, lockCard, markSongStarted, nextTurn, skipSong } from './game/game';
+import { clearGame, loadGame, saveGame, type SavedGame } from './game/savedGame';
 import { DEFAULT_TARGET } from './game/setup';
 import type { FinishedState, GameState, PlacingState, RevealState } from './game/types';
 import { HowToPlay } from './ui/HowToPlay';
@@ -22,14 +23,21 @@ interface TurnChange {
   from: number | null;
 }
 
+const storage = () => window.localStorage;
+
 export function App() {
-  const [settings, setSettings] = useState<Settings>({ names: ['', ''], target: DEFAULT_TARGET });
+  const [saved] = useState(() => loadGame(storage));
+  const [settings, setSettings] = useState<Settings>(saved?.settings ?? { names: ['', ''], target: DEFAULT_TARGET });
   const [game, setGame] = useState<GameState | null>(null);
   const [turnChange, setTurnChange] = useState<TurnChange | null>(null);
   const [sound, setSound] = useState<SoundStatus>('stopped');
   const [error, setError] = useState<string | null>(null);
   const [opened, setOpened] = useState(false);
   const [showRules, setShowRules] = useState(false);
+
+  useEffect(() => {
+    if (game) saveGame(storage, { game, settings, turnChange });
+  }, [game, settings, turnChange]);
 
   const playerRef = useRef<Player | null>(null);
   const player = () => (playerRef.current ??= new Player(new Audio(), fetchPreview, setSound));
@@ -56,6 +64,21 @@ export function App() {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     }
+  };
+
+  /** Continues from the same point. The tap that calls it also lets the browser play sound. */
+  const continueGame = ({ game: state, turnChange: change }: SavedGame) => {
+    setOpened(true);
+    setGame(state);
+    setTurnChange(change);
+    if (state.phase !== 'placing') return;
+    if (change) player().unlock();
+    else startSong(state);
+  };
+
+  const newPlayers = () => {
+    clearGame(storage);
+    setGame(null);
   };
 
   const startTurn = (state: PlacingState) => {
@@ -87,7 +110,11 @@ export function App() {
             onHowToPlay={openRules}
           />
         ) : (
-          <OpeningScreen onStart={() => setOpened(true)} onHowToPlay={openRules} />
+          <OpeningScreen
+            onContinue={saved ? () => continueGame(saved) : undefined}
+            onStart={() => setOpened(true)}
+            onHowToPlay={openRules}
+          />
         )}
         {showRules && <HowToPlay onClose={() => setShowRules(false)} />}
       </>
@@ -98,7 +125,7 @@ export function App() {
       <WinnerScreen
         state={game}
         onPlayAgain={() => startGame(settings.names, settings.target)}
-        onNewGame={() => setGame(null)}
+        onNewGame={newPlayers}
       />
     );
   }

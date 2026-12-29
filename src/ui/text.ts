@@ -5,6 +5,8 @@ export type Language = 'he' | 'en';
 
 interface Texts {
   readonly startGame: string;
+  readonly continueGame: string;
+  readonly newGame: string;
   readonly howToPlay: string;
   readonly rules: readonly string[];
   readonly gotIt: string;
@@ -52,6 +54,8 @@ interface Texts {
 export const texts: Record<Language, Texts> = {
   he: {
     startGame: 'להתחיל משחק',
+    continueGame: 'להמשיך משחק',
+    newGame: 'משחק חדש',
     howToPlay: 'איך משחקים',
     rules: [
       'כל אחד מתחיל עם קלטת אחת פתוחה, ורואים עליה את השנה.',
@@ -113,6 +117,8 @@ export const texts: Record<Language, Texts> = {
   },
   en: {
     startGame: 'Start a game',
+    continueGame: 'Continue',
+    newGame: 'New game',
     howToPlay: 'How to play',
     rules: [
       'Everyone starts with one open card that shows its year.',
