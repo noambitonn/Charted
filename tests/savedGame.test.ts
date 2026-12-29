@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { chooseSlot, createGame, lockCard, markSongStarted, nextTurn } from '../src/game/game';
-import { clearGame, loadGame, saveGame, type GameStorage, type SavedGame } from '../src/game/savedGame';
-import type { PlacingState, RevealState } from '../src/game/types';
+import { KEPT_MS, loadGame, saveGame, type GameStorage, type SavedGame } from '../src/game/savedGame';
+import type { FinishedState, PlacingState, RevealState } from '../src/game/types';
 import { seededRandom, songs } from './helpers';
 
 function memory(): GameStorage {
@@ -23,18 +23,27 @@ describe('the saved game', () => {
     ['before the first turn', { game: start, settings, turnChange: { from: null } }],
     ['in the middle of a turn', { game: heard, settings, turnChange: null }],
     ['when the song is shown', { game: reveal, settings, turnChange: null }],
-    ['between two turns', { game: nextTurn(reveal), settings, turnChange: { from: 0 } }],
-    ['at the end', { game: { phase: 'finished', players: start.players, target: 5, winners: [start.players[0]!] }, settings, turnChange: null }],
+    ['between two turns', { game: nextTurn(reveal) as PlacingState, settings, turnChange: { from: 0 } }],
   ])('continues from the same point %s', (_, saved) => {
     const storage = memory();
     saveGame(() => storage, saved);
     expect(loadGame(() => storage)).toEqual(saved);
   });
 
-  test('is gone after it is cleared', () => {
+  test('is offered after a break, but deleted when it is too old', () => {
     const storage = memory();
+    const saved = { game: heard, settings, turnChange: null };
+    saveGame(() => storage, saved, 1000);
+    expect(loadGame(() => storage, 1000 + KEPT_MS - 1)).toEqual(saved);
+    expect(loadGame(() => storage, 1000 + KEPT_MS)).toBeNull();
+    expect(storage.getItem('charted-game')).toBeNull();
+  });
+
+  test('is not offered once the game has a winner', () => {
+    const storage = memory();
+    const finished: FinishedState = { phase: 'finished', players: start.players, target: 5, winners: [start.players[0]!] };
     saveGame(() => storage, { game: heard, settings, turnChange: null });
-    clearGame(() => storage);
+    saveGame(() => storage, { game: finished, settings, turnChange: null });
     expect(loadGame(() => storage)).toBeNull();
   });
 
@@ -52,7 +61,6 @@ describe('the saved game', () => {
       throw new Error('SecurityError');
     };
     expect(() => saveGame(refused, { game: heard, settings, turnChange: null })).not.toThrow();
-    expect(() => clearGame(refused)).not.toThrow();
     expect(loadGame(refused)).toBeNull();
   });
 });

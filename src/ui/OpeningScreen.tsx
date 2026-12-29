@@ -44,11 +44,16 @@ export function OpeningScreen({ language = 'he', onContinue, onStart, onHowToPla
         <Notes />
         <Sign />
         <div className="buttons" dir={language === 'he' ? 'rtl' : 'ltr'}>
-          <button type="button" className="main" onClick={onContinue ?? onStart}>
-            {onContinue ? text.continueGame : text.startGame}
+          <button type="button" className="main" onClick={onStart}>
+            {onContinue ? text.newGame : text.startGame}
           </button>
-          <button type="button" className="quiet" onClick={onContinue ? onStart : onHowToPlay}>
-            {onContinue ? text.newGame : text.howToPlay}
+          {onContinue && (
+            <button type="button" className="quiet" onClick={onContinue}>
+              {text.continueGame}
+            </button>
+          )}
+          <button type="button" className="quiet" onClick={onHowToPlay}>
+            {text.howToPlay}
           </button>
         </div>
       </div>

@@ -958,7 +958,8 @@
 .poster .buttons {
   top: 61.5%;
   left: 50.95%;
-  gap: 1.66cqw;
+  flex-wrap: wrap;
+  gap: 16px 1.66cqw;
   align-items: center;
   justify-content: center;
   width: 42.65%;

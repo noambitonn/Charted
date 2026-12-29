@@ -326,8 +326,9 @@ describe('OpeningScreen', () => {
   });
 
   test('offers to continue a saved game or start a new one', () => {
-    expect(opening(noop)).toContain('Continue');
-    expect(opening(noop)).toContain('New game');
+    expect(opening(noop)).toMatch(/class="main">New game</);
+    expect(opening(noop)).toMatch(/class="quiet">Continue</);
+    expect(opening(noop)).toContain('How to play');
     expect(opening(noop)).not.toContain('Start a game');
   });
 });

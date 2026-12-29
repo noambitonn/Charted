@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import songs from '../data/songs.json';
 import { fetchPreview, Player, type SoundStatus, type StartResult } from './audio/player';
 import { chooseSlot, createGame, lockCard, markSongStarted, nextTurn, skipSong } from './game/game';
-import { clearGame, loadGame, saveGame, type SavedGame } from './game/savedGame';
+import { loadGame, saveGame, type SavedGame } from './game/savedGame';
 import { DEFAULT_TARGET } from './game/setup';
 import type { FinishedState, GameState, PlacingState, RevealState } from './game/types';
 import { HowToPlay } from './ui/HowToPlay';
@@ -76,11 +76,6 @@ export function App() {
     else startSong(state);
   };
 
-  const newPlayers = () => {
-    clearGame(storage);
-    setGame(null);
-  };
-
   const startTurn = (state: PlacingState) => {
     setTurnChange(null);
     startSong(state);
@@ -125,7 +120,7 @@ export function App() {
       <WinnerScreen
         state={game}
         onPlayAgain={() => startGame(settings.names, settings.target)}
-        onNewGame={newPlayers}
+        onNewGame={() => setGame(null)}
       />
     );
   }
