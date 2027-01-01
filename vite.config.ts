@@ -5,6 +5,6 @@ import { previewEndpoint } from './server/preview.ts';
 export default defineConfig({
   plugins: [react(), previewEndpoint()],
   test: {
-    include: ['tests/**/*.test.{ts,tsx}'],
+    include: ['tests/**/*.test.{ts,tsx,mjs}'],
   },
 });

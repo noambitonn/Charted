@@ -35,3 +35,8 @@
 - **Cost:** it works only while my computer is on.
 - **Revisit in turn 3:** the lookup moves to Supabase, because for check 10 the server, not the phone, has to turn the hidden song into a preview URL.
 - **Risk to check early:** whether Deezer answers calls from Supabase's servers. Try one call from an Edge Function before building turn 3. If it fails, the fallback is the iTunes Search API, which also gives 30-second previews (named in `FRAMING.md`).
+
+## 8. A hook that blocks commits with secrets
+- **Why:** turn 2 brings a Supabase secret key, and the repo is public. A key that reaches GitHub stays in the history even after it is deleted. `CLAUDE.md` already says never to commit keys, but a rule in a file only advises; a hook enforces it. Claude Code runs `.claude/hooks/block-secrets.mjs` before every shell command, and for a `git commit` it reads the lines the commit adds. If it finds a key, a token, a private key or a `.env` file, it stops the commit and names the file, never the secret.
+- **Alternatives:** a git pre-commit hook (works for every commit, also by hand, but each clone has to switch it on, and a tool like Husky would be a new dependency); GitHub's own secret scanning (catches a key only after the push, when it is already public).
+- **Cost:** it protects only commits that the agent makes. A commit typed by hand in a terminal is not checked. It can also stop a commit by mistake (for example an example token in a test); then the test builds the value from pieces, as `tests/secrets.test.ts` does.
